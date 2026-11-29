@@ -21,7 +21,7 @@ Someone who has **never played Werewolf: Duel!** can open the app, learn the gam
 
 - A computer opponent or free play against the app. The tutorial is scripted.
 - Teaching every character in the tutorial. Gains, the Potion and each character's ability are in the rulebook and the character reference.
-- The "Tutorial tips" setting (tips during real games). It belongs to the deferred-settings project; this design only keeps the coach reusable for it.
+- The "Tutorial tips" setting (tips during real games). *(Dropped by the owner, 2026-11-29.)*
 - Changes to the rules, the engine or the protocol.
 
 ## Anti-goals
@@ -111,7 +111,7 @@ Then the **finished** page (mockup B5): "You've played a whole round", four tick
 - The bar title reads "Tutorial".
 - What the step is about gets a **dashed ring** (the focus colour, 3 px, offset) — a shape as well as a colour. Rings never pulse with reduced motion.
 - The coach text is announced politely when the step changes, and focus moves to the instruction.
-- The coach is a component of its own, driven by a step list, so the deferred "Tutorial tips" setting can reuse it in real games later.
+- The coach is a component of its own, driven by a step list.
 
 **Fitting.** The tutorial's screens are gallery entries (one per step plus the finished page) and go through every layout, wide and accessibility check, in every language and the pseudo-locale, like the other game screens.
 

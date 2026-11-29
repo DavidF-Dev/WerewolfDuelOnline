@@ -640,10 +640,12 @@ interfaces: Clock, Random (seat tokens, PINs, codes, seeds)
 |---|---|
 | General | Language: a dropdown, each language named in itself ("System (English)", "English", "Deutsch", "日本語"), so more can be added; Theme (System/Light/Dark); Display name; Install app (see §7) |
 | Reading & accessibility | Text size (90% / 100% / 125% / 150%); Reading font (Default / Lexend / OpenDyslexic); Extra letter and line spacing; Card text: icons + text / text only; High contrast (on/off, applies to light and dark); Colour-blind patterns on/off (shapes are always on); Reduced motion (System/On/Off); Showdown speed (Step-by-step tap / Auto / Instant); Haptics on my turn |
-| Gameplay | Confirm before submitting plan; Rules hints; *(M5)* Warn on pointless targets (targeting a card in your own hand is now an engine rule *(playtest fixes, 2026-11-27)*, so this setting's design must decide whether anything is left for it to warn about); *(M5)* Hunter: always ask / auto when a target matches; *(M5)* Tutorial tips |
-| Network | Server: a dropdown, Default / Custom… (Custom reveals the address field); *(M5)* Data saver (no avatars, no prefetch) |
+| Gameplay | Confirm before submitting plan; Rules hints |
+| Network | Server: a dropdown, Default / Custom… (Custom reveals the address field) |
 | Data | A note that data is stored only on this device; Backup (export / import); Clear history; Delete all data (both with confirmation, see §7) |
 | About | "Version x.y.z", links to the About screen's credits and licences, "© 2026 David F Dev" |
+
+*(Owner, 2026-11-29)* The settings once deferred to M5 — "Warn on pointless targets", "Hunter: always ask / auto when a target matches", "Tutorial tips" and "Data saver" — are **dropped**: the owner judged them unnecessary. In-hand targets are now illegal, the Hunter always asks, the tutorial covers learning, and there is nothing for a data saver to save.
 
 *(M4)* The settings marked M5 need rules reasoning the engine doesn't expose yet, or have nothing to act on yet (there are no avatars or prefetching for Data saver), so M4 leaves them out. M4 offers English only: the Language dropdown lists "System (English)" and "English" until DE and JA arrive in M5.
 
@@ -750,7 +752,7 @@ interfaces: Clock, Random (seat tokens, PINs, codes, seeds)
 
 **CI (GitHub Actions):**
 - The `engine` workflow runs fmt, clippy, tests and fuzz.
-- The `app` workflow builds the engine's WASM and the app, then runs lint, the unit tests (including the smoke script's test, a check that a sub-path build loads every asset, the manifest and the service worker scope from under its base, and *(M4)* the initial-load budget), `e2e`, *(M4)* `e2e:pwa` (a production build served by `vite preview`: after one visit the app opens offline and a local game starts) and `e2e:online`. `e2e:parity` runs only when the workflow is started by hand. *(M5)* The `check` job runs the build, lint and unit tests. The Playwright suites run alongside it in the `e2e` job's six parallel runners, using Playwright's `--shard`: `e2e` in three shards (without the `@pseudo` tests), `e2e:online` in two, and one runner for the pseudo-locale run, `e2e:pwa` and, by hand, `e2e:parity`. Every runner reports even when another fails, and each uploads its own traces.
+- The `app` workflow builds the engine's WASM and the app, then runs lint, the unit tests (including the smoke script's test, a check that a sub-path build loads every asset, the manifest and the service worker scope from under its base, and *(M4)* the initial-load budget), `e2e`, *(M4)* `e2e:pwa` (a production build served by `vite preview`: after one visit the app opens offline and a local game starts) and `e2e:online`. `e2e:parity` runs only when the workflow is started by hand. *(M5)* The `check` job runs the build, lint and unit tests. The Playwright suites run alongside it in the `e2e` job's seven parallel runners, using Playwright's `--shard`: `e2e` in three shards (without the `@pseudo` tests), `e2e:online` in three (2026-11-29: was two), and one runner for the pseudo-locale run, `e2e:pwa` and, by hand, `e2e:parity`. Every runner reports even when another fails, and each uploads its own traces.
 - *(M4)* The `app` workflow's `docker` job builds the `referee-node` image, runs it, smoke-tests it with `scripts/smoke.mjs` and shows the container logs if that fails, on every push and pull request that touches `app/`, `engine/`, `scripts/`, the `setup-app` action or `app.yml` (the workflow is path-filtered), and on a manual run.
 - *(M3)* The `deploy` workflow runs on pushes to `main` and by hand. Each job runs only when its secrets and variables are set, so a fresh fork stays green, and each has least-privilege `permissions`.
   - `referee-staging` deploys with `--env staging`, then runs the smoke test. `referee-production` follows only if that passed, behind the `production` environment's required reviewers, and smoke-tests production. Both deploy through the package's `deploy:*` scripts, which refuse to run without a safe `ALLOWED_ORIGINS` list, with any `TEST_OVERRIDES` var, or with an `--env`, `-e`, `--name`, `--config` or `-c` option that would deploy another environment, Worker or config. Their tests run a stub named by `WWD_WRANGLER_BIN` (which no workflow sets) and assert the exact arguments handed to wrangler; the one test that runs the real wrangler uses `--dry-run`, with no Cloudflare credential variables and empty config directories, so it cannot authenticate.
@@ -789,7 +791,7 @@ interfaces: Clock, Random (seat tokens, PINs, codes, seeds)
 4. **M4 Product** *(done)*:
    - All screens as mocked, settings, saves/pause, history/replay/stats, backup.
    - PWA install and offline shell.
-   - Moved to M5: DE and JA with their fonts; the pseudo-locale CI check; the full accessibility audit; the rewritten rulebook and the tutorial (M4's "How to play" is the character reference); the gameplay settings that need rules help from the engine ("Warn on pointless targets", whose design must now decide whether anything is left to warn about, since targeting a card in your own hand became an engine rule *(playtest fixes, 2026-11-27)*; "Hunter: auto when a target matches", "Tutorial tips"); and "Data saver".
+   - Moved to M5: DE and JA with their fonts; the pseudo-locale CI check; the full accessibility audit; the rewritten rulebook and the tutorial (M4's "How to play" is the character reference); the gameplay settings that need rules help from the engine ("Warn on pointless targets", whose design must now decide whether anything is left to warn about, since targeting a card in your own hand became an engine rule *(playtest fixes, 2026-11-27)*; "Hunter: auto when a target matches", "Tutorial tips"); and "Data saver". *(Owner, 2026-11-29: those four settings are dropped; see §8.2.)*
    - **Accepted residual risks** at the end of M4:
      - Resuming from a save trusts the uploader, because a single verified upload is enough (§6.5). A rule-valid replay made from seeds of their choosing also verifies. This is acceptable for friend games; public play would need both players' saves or saves signed by the server.
      - The joining player is shown the restored round and markers before pressing Resume. Their resume request is their consent to the uploaded state.
@@ -813,7 +815,7 @@ interfaces: Clock, Random (seat tokens, PINs, codes, seeds)
    | Icons | Our own SVGs for characters (shape + pattern + glyph + number) and markers |
    | Fonts | Self-hosted `@fontsource` packages, Latin subsets only. Body and headings load at start; Lexend and OpenDyslexic load only when chosen. OpenDyslexic comes from `@fontsource/opendyslexic` |
 5. **M5 Reach:**
-   - DE and JA, the accessibility pass, the rewritten rulebook, the tutorial.
+   - DE and JA, the accessibility pass, the rewritten rulebook, the tutorial. *(2026-11-29: languages, the playtest fixes, and the rulebook and tutorial are done; the deferred gameplay settings are dropped; the accessibility audit is next.)*
 6. **Later:**
    - LAN host mode, pass-and-play, bot, public matchmaking (accounts, timers, abandon = loss, ratings).
    - Capacitor/Tauri packages, fair-play peer mode, real art.

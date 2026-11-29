@@ -7,6 +7,10 @@ export const BASE = 'https://referee.test';
 export const ORIGIN = 'https://play.example.com';
 export const MAX_ROUNDS = 200;
 export const SEED = 'a1'.repeat(32);
+// The referee admits 30 messages per connection in any 10 s window.
+const RATE_LIMIT = 30;
+const RATE_WINDOW_MS = 10_000;
+const RATE_HEADROOM = 2;
 
 type Events = Extract<ServerMessage, { type: 'events' }>;
 
@@ -77,6 +81,7 @@ export function upgrade(code: string): Promise<Response> {
 export class Client {
   readonly received: ServerMessage[] = [];
   closeCode: number | undefined;
+  private readonly sentAt: number[] = [];
 
   private constructor(readonly socket: WebSocket) {
     socket.addEventListener('message', (event) => {
@@ -103,7 +108,18 @@ export class Client {
   }
 
   send(raw: string): void {
+    this.sentAt.push(Date.now());
     this.socket.send(raw);
+  }
+
+  /** Waits until one more message fits within the referee's per-connection rate limit. */
+  async pace(): Promise<void> {
+    const now = Date.now();
+    while (this.sentAt.length > 0 && this.sentAt[0]! <= now - RATE_WINDOW_MS) this.sentAt.shift();
+    if (this.sentAt.length < RATE_LIMIT - RATE_HEADROOM) return;
+    const wait = this.sentAt[0]! + RATE_WINDOW_MS - now + 50;
+    await new Promise((resolve) => setTimeout(resolve, wait));
+    await this.pace();
   }
 
   hello(room: string, token?: string, lastSeq?: number): void {
@@ -189,6 +205,7 @@ export async function play(
     const mover = rng.pick(movers);
     const before = mover.received.length;
     const eventsBefore = clients.map((c) => c.ofType('events').length);
+    await mover.pace();
     mover.command(rng.pick(mover.latest()!.legal));
     await until(
       () =>

@@ -470,3 +470,27 @@ describe('referee-cloudflare room object', () => {
     expect(res.status).toBe(409);
   });
 });
+
+describe('the test client pacing', () => {
+  // A command that is never legal while planning reaches the room and is answered with an error.
+  const refused = encode({ type: 'command', cmd: 'next_round' });
+  const limited = (c: Client): number =>
+    c.ofType('error').filter((e) => e.code === 'rate_limited').length;
+
+  it('trips the rate limit when unpaced', async () => {
+    const [p0] = await joinBoth(await createRoom());
+    for (let i = 0; i < 32; i++) p0.send(refused);
+    await until(() => limited(p0) > 0);
+  });
+
+  it('stays within the rate limit when paced', async () => {
+    const [p0] = await joinBoth(await createRoom());
+    const before = p0.ofType('error').length;
+    for (let i = 0; i < 35; i++) {
+      await p0.pace();
+      p0.send(refused);
+    }
+    await until(() => p0.ofType('error').length - before === 35, 15_000);
+    expect(limited(p0)).toBe(0);
+  });
+});

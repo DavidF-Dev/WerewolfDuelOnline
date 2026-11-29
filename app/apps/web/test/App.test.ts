@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/svelte';
+import { render, screen, waitFor } from '@testing-library/svelte';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createLocaliser } from '@wwd/client-core';
 import App from '../src/App.svelte';
@@ -46,8 +46,28 @@ describe('App', () => {
       ['#/how-to-play', 'how-to-play'],
     ] as const) {
       await goTo(hash);
-      expect(screen.getByTestId(testId)).toBeTruthy();
+      expect(await screen.findByTestId(testId)).toBeTruthy();
       expect(screen.getAllByText(notice)).toHaveLength(1);
+    }
+  });
+
+  it('opens the rules and the tutorial from code fetched apart, keeping the heading focused', async () => {
+    render(App);
+    for (const [hash, testId, heading] of [
+      ['#/how-to-play', 'how-to-play', localiser.t('how-to-play-heading')],
+      ['#/rules/goal', 'rules', localiser.t('rules-goal-title')],
+      ['#/tutorial', 'tutorial', localiser.t('tutorial-heading')],
+    ] as const) {
+      await goTo(hash);
+      const shown = await screen.findByTestId(new RegExp(`^${testId}(-loading)?$`));
+      expect(shown, `${hash} draws its own screen or its stand-in`).toBeTruthy();
+      await screen.findByTestId(testId);
+      await waitFor(() =>
+        expect(document.activeElement).toBe(
+          screen.getByRole('heading', { level: 1, name: heading }),
+        ),
+      );
+      expect(screen.queryByTestId(`${testId}-loading`)).toBeNull();
     }
   });
 });

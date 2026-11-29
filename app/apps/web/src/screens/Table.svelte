@@ -1,10 +1,12 @@
 <script lang="ts">
-  import { tick, untrack, type Snippet } from 'svelte';
+  import { onMount, tick, untrack, type Snippet } from 'svelte';
   import type { Command, Seat } from '@wwd/engine';
   import { plainText, type GameClientState, type Localiser } from '@wwd/client-core';
   import Screen from '../components/Screen.svelte';
   import UnofficialNotice from '../components/UnofficialNotice.svelte';
+  import { FIRST_ANNOUNCEMENT_MS } from '../kit/announce.js';
   import IconButton from '../kit/IconButton.svelte';
+  import { focusByApp } from '../kit/roving.js';
   import GameMenu from '../table/GameMenu.svelte';
   import GameOver from '../table/GameOver.svelte';
   import HandFan from '../table/HandFan.svelte';
@@ -25,8 +27,9 @@
   import type { Coach } from '../tutorial/coach.js';
   import { buzz } from '../haptics.js';
   import { display } from '../settings/display.svelte.js';
+  import { focusScreenHeading } from '../shell.js';
   import { targetId } from '../cards.js';
-  import { problemText, rejectionText } from '../text.js';
+  import { instructionText, problemText, rejectionText } from '../text.js';
 
   interface Props {
     localiser: Localiser;
@@ -176,6 +179,8 @@
     client.status === 'game_over' &&
       (liveFor !== client.game || !showdown || shownAllFor === roundKey || resignation),
   );
+  // The first showdown result not shown yet; it and everything after it is read out once shown.
+  const heldFrom = $derived(over ? null : (steps[shownSteps]?.[0]?.[0] ?? null));
 
   const title = $derived(
     coach !== null
@@ -187,10 +192,30 @@
           : l.t(inShowdown ? 'table-round-showdown' : 'table-round', { round: view.round }),
   );
 
+  // Says whose move it is, so a table in another tab or window can be told apart.
+  const pageTitle = $derived(
+    coach !== null || over || view === null
+      ? undefined
+      : l.t(client.legal.length > 0 ? 'table-title-your-move' : 'table-title-waiting', {
+          round: view.round,
+        }),
+  );
+
   // Changes only when what this seat is asked to do changes, not on every message.
   const phaseKey = $derived(
     `${client.game}|${client.status}|${over}|${view?.round ?? 0}|${client.pending?.kind ?? 'none'}|${client.legal.length > 0}|${client.pause.paused}`,
   );
+
+  // A table that opens on a game's first plan is the screen the game starts on.
+  const starting = untrack(
+    () =>
+      coach === null &&
+      client.status === 'playing' &&
+      !client.pause.paused &&
+      phase === 'plan' &&
+      view?.round === 1,
+  );
+  const openingKey = untrack(() => phaseKey);
 
   /** Moves focus to the first thing to do now, or to the instruction that explains why there is nothing. */
   function focusPhase(): void {
@@ -208,24 +233,46 @@
       return;
     }
     focusMissed = false;
+    // Until the first phase moves on, the screen's heading has focus, as on any new screen.
+    if (starting && phaseKey === openingKey) {
+      focusScreenHeading();
+      return;
+    }
     const instruction = root.querySelector<HTMLElement>('[data-testid="phase-instruction"]');
     // The coach's text is what changes with each of its steps.
     if (coach !== null) {
-      if (hadFocus) instruction?.focus();
+      if (coach.step !== coachFocused) {
+        coachFocused = coach.step;
+        if (hadFocus) instruction?.focus();
+        return;
+      }
+      // The step's text has been read already; its Next takes focus once offered.
+      const lost = active === null || active === document.body || !active.isConnected;
+      (
+        root.querySelector<HTMLElement>('[data-testid="coach-next"]') ?? (lost ? instruction : null)
+      )?.focus();
       return;
     }
     const target =
       root.querySelector<HTMLElement>('[data-focus="game-over"]') ??
       root.querySelector<HTMLElement>('[data-focus="paused"]') ??
+      // A plan starts in the hand, with the first character that can be chosen.
+      (canPlan
+        ? root.querySelector<HTMLElement>(
+            '[data-testid="plan-characters"] .hit:not([aria-disabled="true"])',
+          )
+        : null) ??
       root.querySelector<HTMLElement>('[data-phase-focus]:not([aria-disabled="true"])') ??
       root.querySelector<HTMLElement>('[data-testid="phase-actions"] li button:enabled') ??
       // Until focus has been on the table, the screen's heading keeps it, not the instruction.
       (hadFocus ? instruction : null);
-    target?.focus();
+    if (target) focusByApp(target);
   }
 
   let focusMissed = false;
   let hadFocus = false;
+  // The coach step whose text focus last moved to.
+  let coachFocused: number | null = null;
   // The panels hand their primary actions to the phase bar after they mount.
   const hostedKey = $derived(primary.shown.map((hosted) => hosted.id).join(','));
 
@@ -297,6 +344,35 @@
   const rematchAnnouncement = $derived(
     client.game === openedGame ? '' : l.t('rematch-started', { number: client.game + 1 }),
   );
+  // The game as it started, announced once in the language then shown.
+  let startedAs = $state.raw<GameClientState | null>(null);
+  let startedIn: Localiser | null = null;
+  onMount(() => {
+    if (!starting) return;
+    const opened = client;
+    const timer = setTimeout(() => {
+      startedAs = opened;
+      startedIn = l;
+    }, FIRST_ANNOUNCEMENT_MS);
+    return () => clearTimeout(timer);
+  });
+  // A change of language clears the start rather than reword it, which would read it again.
+  $effect.pre(() => {
+    const shown = l;
+    if (startedIn !== null && shown !== startedIn) {
+      startedIn = null;
+      startedAs = null;
+    }
+  });
+  const startAnnouncement = $derived(
+    startedAs === null || startedAs.seat === null || startedAs.view === null
+      ? ''
+      : l.t('table-game-started', {
+          seat: l.t(`seat-${startedAs.seat}`),
+          round: startedAs.view.round,
+          instruction: instructionText(l, startedAs),
+        }),
+  );
 
   let buzzedFor: string | null = null;
   $effect(() => {
@@ -343,6 +419,7 @@
         hostedInstruction={primary.instruction}
         {coach}
         {coachButton}
+        quiet={showdown && !client.pause.paused && shownAllFor !== roundKey}
       />
     {/key}
   {/if}
@@ -351,6 +428,7 @@
 <div class="frame" bind:this={root} onfocusin={() => (hadFocus = true)}>
   <Screen
     {title}
+    {pageTitle}
     testId="table"
     fit
     tight
@@ -383,7 +461,7 @@
         : l.t('problem-last', { detail: problemText(l, problem, mode === 'online') })}
     </p>
     <p role="status" class="visually-hidden" data-testid="game-announcement">
-      {rematchAnnouncement}
+      {rematchAnnouncement === '' ? startAnnouncement : rematchAnnouncement}
     </p>
     {#if view !== null && seat !== null}
       {#if menuOpen}
@@ -414,6 +492,7 @@
           tiebreak={client.config?.tiebreak ?? null}
           open={logOpen}
           onclose={() => void closeSheet(() => (logOpen = false))}
+          {heldFrom}
         />
       {/key}
     {/if}
@@ -565,6 +644,13 @@
     box-shadow:
       0 0 0 calc(3px + var(--focus-width)) var(--bg),
       0 0 0 calc(5px + var(--focus-width)) var(--focus);
+  }
+
+  /* Forced colours drop the band, so the ring turns solid in the highlight colour instead. */
+  @media (forced-colors: active) {
+    :global([data-testid].coach-ring:focus-visible) {
+      outline: 3px solid Highlight !important;
+    }
   }
 
   .alert {

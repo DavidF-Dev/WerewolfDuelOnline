@@ -73,7 +73,7 @@
 
   button {
     background: var(--surface);
-    border: 1px solid var(--line);
+    border: 1px solid var(--control-line);
     border-radius: 10px;
     color: var(--ink);
     font-size: 1.25rem;

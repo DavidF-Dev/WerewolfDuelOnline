@@ -4,6 +4,8 @@ const STEP = 0.025;
 const MAX_STEPS = 8;
 /** The most steps a card's name shrinks by: down to 75 % of its normal font size. */
 const CARD_NAME_MAX_STEPS = 10;
+/** The most steps a card's name or text shrinks by while its letters are spaced out: down to 60 %. */
+const SPACED_MAX_STEPS = 16;
 /** Overflow smaller than this, in CSS pixels, is rounding rather than text that does not fit. */
 const EPSILON = 0.01;
 
@@ -20,8 +22,14 @@ interface Fit {
   base: number;
   /** How many steps the label is shrunk by while a fit is under way. */
   steps: number;
+  /** The most steps the fit under way may take. */
+  limit: number;
   /** The most steps the label may shrink by. */
   maxSteps: number;
+  /** The most steps the label may shrink by while its letters are spaced out. */
+  spacedMaxSteps: number;
+  /** Whether the label is wrapping text, fitted to its box's height rather than its width. */
+  block: boolean;
   /** The width of the text and of the room for it, in CSS pixels, from the last measurement. */
   need: number;
   room: number;
@@ -35,6 +43,7 @@ const dirty = new Set<Fit>();
 let scheduled = false;
 let resizes: ResizeObserver | null = null;
 let root: MutationObserver | null = null;
+let sheets: MutationObserver | null = null;
 let range: Range | null = null;
 /** How a label clips sideways: `clip` keeps descenders below a tight line box where supported. */
 let clipX = 'hidden';
@@ -51,6 +60,11 @@ let spacing: string | undefined;
  */
 function measure(fit: Fit): void {
   const { element } = fit;
+  if (fit.block) {
+    fit.need = element.scrollHeight;
+    fit.room = element.clientHeight;
+    return;
+  }
   const box = element.getBoundingClientRect();
   const style = getComputedStyle(element);
   const sides =
@@ -88,7 +102,7 @@ function finish(fit: Fit, cut: boolean): void {
   const { element } = fit;
   fit.width = element.clientWidth;
   fit.height = element.clientHeight;
-  if (fit.ownTitle) return;
+  if (fit.ownTitle || fit.block) return;
   if (cut) element.title = fit.text;
   else element.removeAttribute('title');
 }
@@ -110,16 +124,19 @@ function run(): void {
   for (const fit of pending) {
     const { element } = fit;
     fit.text = element.textContent ?? '';
-    fit.base = parseFloat(getComputedStyle(element).fontSize);
+    const style = getComputedStyle(element);
+    fit.base = parseFloat(style.fontSize);
     measure(fit);
     if (!overflows(fit) || !(fit.base > 0)) {
       fit.steps = 0;
       finish(fit, false);
       continue;
     }
-    // A line's width scales with its font size, so the first trial is the estimated fit.
-    const scale = fit.room / fit.need;
-    fit.steps = Math.min(fit.maxSteps, Math.max(1, Math.ceil((1 - scale) / STEP - 1e-9)));
+    fit.limit = parseFloat(style.letterSpacing) > 0 ? fit.spacedMaxSteps : fit.maxSteps;
+    // A line's width scales with its font size, so the first trial is the estimated fit; a
+    // block's height falls unevenly as its lines rewrap, so it tries every step from the first.
+    const scale = fit.block ? 1 : fit.room / fit.need;
+    fit.steps = Math.min(fit.limit, Math.max(1, Math.ceil((1 - scale) / STEP - 1e-9)));
     trying.push(fit);
   }
   while (trying.length > 0) {
@@ -130,7 +147,7 @@ function run(): void {
     for (const fit of trying) {
       measure(fit);
       if (!overflows(fit)) finish(fit, false);
-      else if (fit.steps === fit.maxSteps) finish(fit, true);
+      else if (fit.steps === fit.limit) finish(fit, true);
       else next.push(fit);
     }
     for (const fit of next) fit.steps++;
@@ -147,6 +164,17 @@ function schedule(fit: Fit): void {
 
 function scheduleAll(): void {
   for (const fit of fits.values()) schedule(fit);
+}
+
+/** Fits every label again for a node added to the head or the root, and once a linked sheet loads. */
+function onNodesAdded(records: MutationRecord[]): void {
+  scheduleAll();
+  for (const record of records) {
+    for (const node of Array.from(record.addedNodes)) {
+      if (node instanceof HTMLLinkElement)
+        node.addEventListener('load', scheduleAll, { once: true });
+    }
+  }
 }
 
 /** Fits again the labels fitted before the latest fonts loaded; a load they already used changes nothing. */
@@ -192,6 +220,10 @@ function start(): void {
   // The text-size, reading-font and spacing settings live on the root element, beside unrelated styles.
   root = new MutationObserver(onRootChange);
   root.observe(html, { attributes: true, attributeFilter: ['style', 'data-font', 'data-spacing'] });
+  // A style sheet added later, such as a reader's text-spacing bookmarklet, may change any label.
+  sheets = new MutationObserver(onNodesAdded);
+  sheets.observe(document.head, { childList: true });
+  sheets.observe(html, { childList: true });
   document.fonts?.addEventListener('loadingdone', onFontsLoaded);
 }
 
@@ -200,6 +232,8 @@ function stop(): void {
   resizes = null;
   root?.disconnect();
   root = null;
+  sheets?.disconnect();
+  sheets = null;
   range = null;
   document.fonts?.removeEventListener('loadingdone', onFontsLoaded);
 }
@@ -210,35 +244,61 @@ function stop(): void {
  * there ends in an ellipsis and shows its full text as its `title`, unless it has a title of
  * its own. The text stays whole in the document, so its accessible name is unchanged. The
  * label is fitted again when its box resizes, its text changes, the text size, reading font or
- * spacing changes, fonts finish loading, or the action's parameter changes (for a change of style the
- * label cannot see, such as turning bold); fits are batched into the next animation frame.
+ * spacing changes, a style sheet is added to the head or the root (or a linked one loads), fonts
+ * finish loading, or the action's parameter changes (for a change of style the label cannot see,
+ * such as turning bold); fits are batched into the next animation frame.
  */
 export function fitText(
   element: HTMLElement,
   _look?: unknown,
 ): { update: () => void; destroy: () => void } {
-  return fitWithin(element, MAX_STEPS);
+  return fitWithin(element, { maxSteps: MAX_STEPS, spacedMaxSteps: MAX_STEPS, block: false });
 }
 
-/** `fitText` for a card's name, which may shrink further, down to 75 % of its normal size. */
+/**
+ * `fitText` for a card's name, which may shrink further, down to 75 % of its normal size, and
+ * to 60 % while its letters are spaced out, as by a reader's text-spacing style.
+ */
 export function fitCardName(
   element: HTMLElement,
   _look?: unknown,
 ): { update: () => void; destroy: () => void } {
-  return fitWithin(element, CARD_NAME_MAX_STEPS);
+  return fitWithin(element, {
+    maxSteps: CARD_NAME_MAX_STEPS,
+    spacedMaxSteps: SPACED_MAX_STEPS,
+    block: false,
+  });
 }
 
-/** Fits `element` as `fitText` describes, shrinking it by at most `maxSteps` steps. */
+/**
+ * `fitText` for a card's wrapping text: while it is taller than its box, its font size shrinks
+ * in the same steps, down to 60 % of its normal size, where what still overflows is clipped by
+ * the box. It keeps its lines' wrapping and never takes a title.
+ */
+export function fitCardText(
+  element: HTMLElement,
+  _look?: unknown,
+): { update: () => void; destroy: () => void } {
+  return fitWithin(element, {
+    maxSteps: SPACED_MAX_STEPS,
+    spacedMaxSteps: SPACED_MAX_STEPS,
+    block: true,
+  });
+}
+
+/** Fits `element` as `fitText` describes, shrinking it by at most the given steps. */
 function fitWithin(
   element: HTMLElement,
-  maxSteps: number,
+  limits: Pick<Fit, 'maxSteps' | 'spacedMaxSteps' | 'block'>,
 ): { update: () => void; destroy: () => void } {
   if (fits.size === 0) start();
-  element.style.overflowX = clipX;
-  element.style.whiteSpace = 'nowrap';
-  element.style.textOverflow = 'ellipsis';
-  // Lets a flex or grid item narrow below its text.
-  element.style.minWidth = '0';
+  if (!limits.block) {
+    element.style.overflowX = clipX;
+    element.style.whiteSpace = 'nowrap';
+    element.style.textOverflow = 'ellipsis';
+    // Lets a flex or grid item narrow below its text.
+    element.style.minWidth = '0';
+  }
   const fit: Fit = {
     element,
     text: '',
@@ -247,7 +307,8 @@ function fitWithin(
     ownTitle: element.hasAttribute('title'),
     base: 0,
     steps: 0,
-    maxSteps,
+    limit: limits.maxSteps,
+    ...limits,
     need: 0,
     room: 0,
     faces: -1,

@@ -94,7 +94,7 @@
   .face {
     background: var(--surface);
     line-height: 1.05rem;
-    border-block: 1px solid var(--line);
+    border-block: 1px solid var(--control-line);
     padding: 4px clamp(4px, 1.5vw, 8px);
     text-align: center;
     transition:
@@ -112,13 +112,13 @@
 
   .option:first-child .face {
     border-end-start-radius: 8px;
-    border-inline-start: 1px solid var(--line);
+    border-inline-start: 1px solid var(--control-line);
     border-start-start-radius: 8px;
   }
 
   .option:last-child .face {
     border-end-end-radius: 8px;
-    border-inline-end: 1px solid var(--line);
+    border-inline-end: 1px solid var(--control-line);
     border-start-end-radius: 8px;
   }
 

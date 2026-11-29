@@ -27,6 +27,29 @@ test('app opens offline', async ({ context, page }) => {
   await expect(table.guest.getByTestId('phase-bar')).toBeVisible();
 });
 
+test('the rules and the tutorial, fetched apart, open offline before first use', async ({
+  context,
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByTestId('home')).toBeVisible();
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  await page.reload();
+  for (const [hash, testId] of [
+    ['#/how-to-play', 'how-to-play'],
+    ['#/rules/goal', 'rules'],
+  ] as const) {
+    await page.goto(`/${hash}`);
+    await expect(page.getByTestId(testId), hash).toBeVisible();
+  }
+  // The tutorial's table follows its own set-up screen.
+  await page.goto('/#/tutorial');
+  await expect(page.getByTestId('phase-bar')).toBeVisible();
+});
+
 test('Japanese text works offline after first use', async ({ context, page }) => {
   await page.goto('/#/settings');
   await page.evaluate(async () => {

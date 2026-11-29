@@ -24,7 +24,9 @@
 
   let { localiser: l, who, character, initiative, targets, placed, position }: Props = $props();
 
+  const uid = $props.id();
   const whoText = $derived(l.t(who === 'you' ? 'side-you' : 'side-opponent'));
+  const groupName = $derived(l.t(who === 'you' ? 'side-group-you' : 'side-group-opponent'));
   const known = $derived(character !== null && initiative !== null);
   const initiativeText = $derived(
     initiative === null || character === null
@@ -34,10 +36,17 @@
         : l.t('side-initiative-changed', initiative),
   );
 
-  const targetText = (card: TargetCard): string =>
-    l.t('side-target', {
-      target: card === 'fool' ? l.t('plan-summary-fool') : characterName(l, card.character),
-    });
+  // The visible initiative as it is read out, where its arrow or question mark would not read well.
+  const initiativeSpoken = $derived(
+    initiative === null || character === null
+      ? l.t('side-initiative-unknown')
+      : initiative.effective === initiative.printed
+        ? null
+        : l.t('side-initiative-changed-spoken', initiative),
+  );
+
+  const targetName = (card: TargetCard): string =>
+    card === 'fool' ? l.t('plan-summary-fool') : characterName(l, card.character);
 
   const label = $derived.by((): string => {
     if (character === null || initiative === null)
@@ -62,32 +71,47 @@
   );
 </script>
 
-<div class="side" role="group" aria-label={label} data-who={who}>
+<div class="side" role="group" aria-label={groupName} data-who={who}>
   {#if character !== null}
-    <CharacterCard localiser={l} {character} size="target" />
+    <CharacterCard localiser={l} {character} size="target" describedBy="{uid}-text" />
+    <!-- The whole side in one sentence, which describes its card. -->
+    <span id="{uid}-text" hidden>{label}</span>
   {:else}
-    <span class="slot face-down" data-part="side-face-down" aria-hidden="true"></span>
+    <span
+      class="slot face-down"
+      role="img"
+      aria-label={l.t('side-face-down')}
+      data-part="side-face-down"
+    ></span>
   {/if}
   <div class="text">
-    <span class="line who" data-part="side-who" aria-hidden="true" use:fitText>{whoText}</span>
+    <span class="line who" data-part="side-who" use:fitText>{whoText}</span>
     <span
       class="line initiative"
       class:muted={!known}
       data-part="side-initiative"
-      aria-hidden="true"
+      aria-hidden={initiativeSpoken === null ? undefined : 'true'}
       use:fitText>{initiativeText}</span
     >
+    {#if initiativeSpoken !== null}
+      <span class="visually-hidden" data-part="side-initiative-spoken">{initiativeSpoken}</span>
+    {/if}
     {#if targets !== null}
       <ul
         class="chips"
+        aria-label={l.t('plan-targets-heading')}
         data-part="side-targets"
-        aria-hidden="true"
         {@attach chipRows((n) => l.t('side-more-targets', { n }), targets)}
       >
         {#each targets as card, i (i)}
-          <li class="chip" data-part="side-target">{targetText(card)}</li>
+          <li class="chip" data-part="side-target">
+            <span aria-hidden="true">{l.t('side-target', { target: targetName(card) })}</span><span
+              class="visually-hidden">{targetName(card)}</span
+            >
+          </li>
         {/each}
-        <li class="chip more" data-part="side-more" hidden></li>
+        <!-- Every target is in the list, out of sight or not, so its count is only for the eye. -->
+        <li class="chip more" data-part="side-more" aria-hidden="true" hidden></li>
       </ul>
     {:else if pill !== null}
       <span
@@ -179,6 +203,18 @@
 
   .chip[hidden] {
     display: none;
+  }
+
+  /* A chip that does not fit is out of sight, but still read out with the others. */
+  .chip:global([data-overflow]) {
+    clip-path: inset(50%);
+    text-overflow: clip;
+    height: 1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
   }
 
   .pill {

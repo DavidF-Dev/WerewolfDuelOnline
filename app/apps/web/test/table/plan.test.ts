@@ -71,9 +71,8 @@ describe('PlanSheet', () => {
   it('tapping a hand card chooses the character', async () => {
     const { choose, onCommand } = setUp();
     for (const card of shownTargets()) {
-      expect(card.getAttribute('aria-disabled')).toBeNull();
+      expect(card.getAttribute('aria-disabled'), 'inert until a character is chosen').toBe('true');
       expect(card.getAttribute('aria-pressed')).toBeNull();
-      expect(card.getAttribute('data-testid')).toBeNull();
     }
     await choose(/^[0-9], Knight,/);
     expect(screen.getByTestId('plan-character-knight').getAttribute('aria-pressed')).toBe('true');
@@ -128,9 +127,9 @@ describe('PlanSheet', () => {
     await userEvent.click(target('wolfen'));
     await choose(/^[0-9], Knight,/);
     expect(screen.getByTestId('plan-character-knight').getAttribute('aria-pressed')).toBe('false');
-    expect(screen.queryByTestId('target-wolfen')).toBeNull();
+    expect(target('wolfen').getAttribute('aria-disabled'), 'no character, so inert').toBe('true');
     expect(shownTargets().filter((t) => t.getAttribute('aria-pressed') !== null)).toEqual([]);
-    expect(seal().disabled).toBe(true);
+    expect(seal().getAttribute('aria-disabled')).toBe('true');
     await choose(/^[0-9], Knight,/);
     expect(screen.getByTestId('plan-character-knight').getAttribute('aria-pressed')).toBe('true');
     expect(target('wolfen').getAttribute('aria-pressed')).toBe('false');
@@ -190,7 +189,7 @@ describe('PlanSheet', () => {
   it('seals the engine entry whatever the click order', async () => {
     const { choose, seal, onCommand, entry } = setUp();
     await choose(/^[0-9], Seer,/);
-    expect(seal().disabled).toBe(true);
+    expect(seal().getAttribute('aria-disabled')).toBe('true');
     await userEvent.click(target('fool'));
     await userEvent.click(target('wolf_beauty'));
     await userEvent.click(seal());
@@ -236,12 +235,27 @@ describe('PlanSheet', () => {
     expect(seal().textContent?.trim()).toBe('Seal plan');
   });
 
+  it('Seal plan stays focusable while not ready', async () => {
+    const { choose, seal, onCommand } = setUp();
+    expect(seal().disabled, 'not natively disabled').toBe(false);
+    expect(seal().getAttribute('aria-disabled')).toBe('true');
+    const note = document.getElementById(seal().getAttribute('aria-describedby') ?? '');
+    expect(note?.textContent).toBe('This is not a complete plan yet.');
+    seal().focus();
+    expect(document.activeElement).toBe(seal());
+    await userEvent.click(seal());
+    expect(onCommand).not.toHaveBeenCalled();
+    await choose(/^[0-9], Villager,/);
+    expect(seal().getAttribute('aria-disabled')).toBe('false');
+    expect(seal().getAttribute('aria-describedby')).toBeNull();
+  });
+
   it('clears the targets when the character changes', async () => {
     const { choose, seal } = setUp();
     await choose(/^[0-9], Knight,/);
     await userEvent.click(target('wolfen'));
     await choose(/^[0-9], Seer,/);
     expect(target('wolfen').getAttribute('aria-pressed')).toBe('false');
-    expect(seal().disabled).toBe(true);
+    expect(seal().getAttribute('aria-disabled')).toBe('true');
   });
 });

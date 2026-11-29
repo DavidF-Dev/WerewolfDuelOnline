@@ -16,7 +16,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { Command } from '@wwd/engine';
-  import type { GameClientState, Localiser } from '@wwd/client-core';
+  import { plainText, type GameClientState, type Localiser } from '@wwd/client-core';
   import Button from '../components/Button.svelte';
   import PhaseActions from '../components/PhaseActions.svelte';
   import RichText from '../kit/RichText.svelte';
@@ -38,6 +38,8 @@
     coach?: Coach | null;
     /** Whether the coach's button takes the place of the actions offered now. */
     coachButton?: boolean;
+    /** Holds back reading out a changed instruction, as while showdown results are to come. */
+    quiet?: boolean;
   }
 
   let {
@@ -49,6 +51,7 @@
     hostedInstruction = null,
     coach = null,
     coachButton = false,
+    quiet = false,
   }: Props = $props();
 
   const STEPS = [1, 2, 3, 4] as const;
@@ -85,7 +88,9 @@
 </script>
 
 {#snippet coachText()}
-  <span class="coach" data-testid="coach-text"><RichText parts={coach?.text ?? []} /></span>
+  <span class="coach" data-testid="coach-text" aria-hidden="true"
+    ><RichText parts={coach?.text ?? []} /></span
+  ><span class="visually-hidden">{plainText(coach?.text ?? [])}</span>
 {/snippet}
 
 {#snippet coachAction()}
@@ -97,15 +102,19 @@
   {/if}
 {/snippet}
 
+{#snippet stepLine()}
+  <p class="step" data-testid="phase-step" data-coach-step={coach?.step}>{stepLabel}</p>
+{/snippet}
+
 <div class="phase-bar" data-testid="phase-bar">
   <div class="steps" aria-hidden="true">
     {#each steps as n (n)}
       <span data-part="step-bar" data-done={n <= reached ? '' : undefined}></span>
     {/each}
   </div>
-  <p class="step" data-testid="phase-step" data-coach-step={coach?.step}>{stepLabel}</p>
   <PhaseActions
     localiser={l}
+    lead={stepLine}
     {legal}
     {instruction}
     waiting={coach === null &&
@@ -117,6 +126,8 @@
     {onCommand}
     errorCount={state.errorCount}
     hosted={actions}
+    {quiet}
+    announceFirst={coach !== null}
   />
 </div>
 

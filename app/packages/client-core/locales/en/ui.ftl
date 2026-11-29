@@ -17,6 +17,9 @@ status-rejected = Could not join the room
 -publisher = Whales Entertainment
 app-title =
     { -game-name } Online
+game-name = { -game-name }
+publisher-name = { -publisher }
+page-title = { $title } · { app-title }
 
 ## Home
 home-create-online = New game
@@ -61,7 +64,7 @@ home-settings = Settings
 install-card-heading = Install the app
 install-card-text = Install it to open it like any other app, in its own window.
 install-card-text-ios = Add it to your home screen to open it like any other app, and keep your saved games safe.
-install-card-dismiss = Dismiss
+install-card-dismiss = Dismiss the install suggestion
 install-button = Install
 install-ios-steps = Tap the share button, then “Add to Home Screen”.
 update-region = App updates
@@ -176,6 +179,7 @@ tutorial-finish = Finish
 tutorial-leave = Leave tutorial
 tutorial-starting = Setting up the tutorial…
 tutorial-failed = The tutorial couldn't start. Go back and try again.
+screen-load-failed = This page couldn't be loaded. Check your connection, then reload.
 # The coach's text for each step: at most three lines at 360 px and 100 % text. Marker words and
 # characters are arguments, as in the rules pages.
 tutorial-goal-title = Your goal
@@ -203,7 +207,7 @@ tutorial-done-again = Play the tutorial again
 home-newcomer-heading = New to { -game-name }?
 home-newcomer-text = Learn by playing one guided round.
 home-newcomer-learn = Learn to play
-home-newcomer-dismiss = Dismiss
+home-newcomer-dismiss = Dismiss the tutorial suggestion
 
 ## Settings
 settings-heading = Settings
@@ -351,6 +355,8 @@ rejected-pin-locked = Too many wrong PINs were entered for that seat. Try again 
 table-heading = Table
 table-round = Round { $round }
 table-round-showdown = Round { $round } · Showdown
+table-title-your-move = Round { $round } · Your move
+table-title-waiting = Round { $round } · Waiting
 table-status = Status: { $status }
 opponent-heading = Opponent: { $name }
 opponent-connected = Connected
@@ -382,6 +388,7 @@ rematch = Rematch
 rematch-waiting = You asked for a rematch. Waiting for your opponent.
 rematch-opponent-ready = Your opponent wants a rematch.
 rematch-started = Rematch started: game { $number } in this room.
+table-game-started = Game started. You are { $seat }, round { $round }. { $instruction }
 round-summary = Round { $round } summary
 round-summary-set-aside = Set aside: { CHARACTER($character) }
 round-summary-badge = { $who ->
@@ -396,8 +403,6 @@ count-fang = Fangs: { $n }
 count-hourglass = Hourglasses: { $n }
 count-placed = Hourglasses placed: { $n }
 count-hand = Cards in hand: { $n }
-holds-potion = Holds the Potion
-holds-badge = Holds the Badge
 plan-status-none = Plan: not sealed yet
 plan-status-hidden = Plan: sealed, with { $count ->
         [one] 1 target card
@@ -475,6 +480,7 @@ plan-seal-incomplete = This is not a complete plan yet.
 plan-character-not-offered = This character can't be played this round.
 target-not-allowed = The chosen character can't target this card.
 target-limit = Remove a target first: this plan can't take another.
+plan-choose-character-first = Choose a character first.
 plan-summary-short = { CHARACTER($character) } → { $targets }
 plan-summary-short-none = { CHARACTER($character) } → no targets
 plan-summary-fool = Fool
@@ -507,9 +513,14 @@ plan-panels-heading = Plans
 ## Player sides in the reveal and showdown
 side-you = You
 side-opponent = Opponent
+side-group-you = Your side
+side-group-opponent = Opponent's side
+side-face-down = Character face down
 side-initiative = Initiative { $initiative }
 side-initiative-changed = Initiative { $printed } → { $effective }
 side-initiative-hidden = Initiative ?
+side-initiative-unknown = Initiative unknown
+side-initiative-changed-spoken = Initiative { $effective } (printed { $printed })
 side-target = → { $target }
 side-more-targets = +{ $n }
 side-pill = +{ $n }
@@ -567,6 +578,10 @@ describe-opponent-plan-hidden = Your opponent has sealed a plan with { $count ->
         [one] 1 target card
        *[other] { $count } target cards
     }.
+describe-my-badge = You hold the Badge.
+describe-my-potion = You hold the Potion.
+describe-opponent-badge = Your opponent holds the Badge.
+describe-opponent-potion = Your opponent holds the Potion.
 describe-potion-target = Potion target: { CHARACTER($card) }.
 describe-order = { $first ->
         [you] Your { CHARACTER($firstCharacter) } resolves first, then your opponent's { CHARACTER($secondCharacter) }.
@@ -642,6 +657,7 @@ invite-heading = Invite your opponent
 invite-code-label = Join code
 invite-instructions-resumed = Share the code or the link with your opponent. The game is paused: it continues once they join and you both choose "Resume".
 invite-link = Invite link: { $link }
+invite-qr = QR code of the invite link
 invite-copy-code = Copy code
 invite-share = Share link
 invite-waiting = Waiting for your opponent…
@@ -684,6 +700,7 @@ continue-instructions = On the other device, open the rejoin link, or choose "Jo
 continue-code = Join code: { $code }
 continue-seat = Your seat: { $seat }
 continue-link = Rejoin link: { $link }
+continue-qr = QR code of the rejoin link
 continue-copy-link = Copy rejoin link
 continue-show-pin = Show PIN
 continue-hide-pin = Hide PIN
@@ -782,6 +799,7 @@ replay-menu = Replay menu
 replay-missing = This game is not on this device.
 replay-unplayable = This game was played under older rules and can't be replayed.
 replay-position = Step { $step } of { $total }, round { $round }
+replay-step-events = . { $events }
 replay-controls = Replay controls
 replay-previous-step = Previous step
 replay-next-step = Next step

@@ -5,6 +5,7 @@
   import type { CardState } from '../components/CardButton.svelte';
   import TargetCard from '../components/TargetCard.svelte';
   import Panel from '../kit/Panel.svelte';
+  import { laidOutColumns, roving } from '../kit/roving.js';
   import { shownTargets } from './targets.js';
 
   interface Props {
@@ -15,6 +16,8 @@
     shown?: (card: Card) => { state: CardState; reason?: string };
     /** Chooses or clears a target; without it the grid only shows the cards. */
     onselect?: (card: Card) => void;
+    /** Why no target can be chosen yet: the cards are then inert, though they look as they are. */
+    inertReason?: string;
     /** Draws the cards smaller, leaving room for a longer phase bar. */
     compact?: boolean;
   }
@@ -24,13 +27,27 @@
     hand,
     shown = () => ({ state: 'normal' }),
     onselect,
+    inertReason,
     compact = false,
   }: Props = $props();
+  const offered = $derived(onselect !== undefined || inertReason !== undefined);
   const cards = $derived(shownTargets(hand));
+  const uid = $props.id();
 </script>
 
-<Panel title={l.t('plan-targets-heading')} tight class="target-grid" data-testid="plan-targets">
-  <ul class={['grid', { compact }]}>
+<Panel
+  title={l.t('plan-targets-heading')}
+  titleId="{uid}-title"
+  tight
+  class="target-grid"
+  data-testid="plan-targets"
+>
+  <ul
+    class={['grid', { compact }]}
+    aria-labelledby="{uid}-title"
+    {@attach (list) =>
+      roving(list, { items: '.hit', columns: () => laidOutColumns(list.children) })}
+  >
     {#each cards as card (targetId(card))}
       {@const drawn = shown(card)}
       <li data-card={targetId(card)} data-testid="target-slot-{targetId(card)}">
@@ -39,9 +56,10 @@
           {card}
           size="target"
           state={drawn.state}
-          reason={drawn.reason}
+          reason={drawn.reason ?? inertReason}
+          mode={!offered ? 'preview' : inertReason === undefined ? 'choose' : 'inert'}
           onselect={onselect === undefined ? undefined : () => onselect(card)}
-          testId={onselect === undefined ? undefined : `target-${targetId(card)}`}
+          testId={offered ? `target-${targetId(card)}` : undefined}
         />
       </li>
     {/each}

@@ -3,6 +3,7 @@
   import Screen from '../components/Screen.svelte';
   import { COPYRIGHT, FONT_CREDITS, OFL, SOFTWARE_CREDITS, THEME_CREDITS } from '../credits.js';
   import ListRow from '../kit/ListRow.svelte';
+  import NamedText from '../kit/NamedText.svelte';
   import Panel from '../kit/Panel.svelte';
 
   interface Props {
@@ -36,8 +37,10 @@
     <p>{l.t('about-fonts-notice', { licence: OFL })}</p>
   </Panel>
   <Panel>
-    <p data-testid="unofficial-notice">{l.t('footer-unofficial')}</p>
-    <p class="note">{l.t('footer-not-affiliated')}</p>
+    <p data-testid="unofficial-notice">
+      <NamedText localiser={l} text={l.t('footer-unofficial')} />
+    </p>
+    <p class="note"><NamedText localiser={l} text={l.t('footer-not-affiliated')} /></p>
   </Panel>
 </Screen>
 

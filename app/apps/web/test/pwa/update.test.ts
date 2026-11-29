@@ -59,15 +59,24 @@ describe('UpdateBanner', () => {
   it('announces a waiting version and reloads into it', async () => {
     const worker = fakeWorker(false);
     render(UpdateBanner, { props: { localiser } });
-    const region = screen.getByRole('region', { name: 'App updates' });
-    const status = within(region).getByRole('status');
+    const status = screen.getByRole('status');
     expect(status.textContent).toBe('');
     expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull();
 
     worker.newVersionWaiting();
     await waitFor(() => expect(status.textContent).toBe('A new version is available'));
+    const region = screen.getByRole('region', { name: 'App updates' });
+    expect(region.contains(status), 'the status is announced from inside the region').toBe(true);
     await userEvent.setup().click(within(region).getByRole('button', { name: 'Reload' }));
     expect(worker.updateSW).toHaveBeenCalledWith(true);
+  });
+
+  it('no empty update landmark', () => {
+    fakeWorker(false);
+    const { container } = render(UpdateBanner, { props: { localiser } });
+    expect(screen.queryByRole('region')).toBeNull();
+    expect(container.querySelector('[aria-label]'), 'no label for an empty region').toBeNull();
+    expect(screen.getByRole('status').textContent).toBe('');
   });
 
   it('a banner on a later screen shows the update without announcing it again', async () => {

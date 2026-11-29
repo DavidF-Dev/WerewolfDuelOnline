@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { fitCardName, fitText } from '../../src/components/fit-text.js';
+import { fitCardName, fitCardText, fitText } from '../../src/components/fit-text.js';
 
 /** Each observed element, so a test can report that its box has resized. */
 const observed = new Set<Element>();
@@ -58,7 +58,7 @@ const style = document.createElement('style');
 
 beforeAll(() => {
   (globalThis as { ResizeObserver: unknown }).ResizeObserver = FakeResizeObserver;
-  style.textContent = '.label { font-size: 10px; }';
+  style.textContent = '.label { font-size: 10px; } .spaced { letter-spacing: 1px; }';
   document.head.append(style);
 });
 
@@ -157,13 +157,13 @@ describe('fitText', () => {
     // A resize report with an unchanged box is its own font change, so the fit stands.
     expect(fontSize(element)).toBeCloseTo(8.25, 5);
     // The larger text cannot fit even at 80 %, so it is cut.
-    style.textContent = '.label { font-size: 12px; }';
+    style.textContent = '.label { font-size: 12px; } .spaced { letter-spacing: 1px; }';
     document.documentElement.style.setProperty('--text-scale', '1.2');
     await Promise.resolve();
     await frame();
     expect(fontSize(element)).toBeCloseTo(9.6, 5);
     expect(element.title).toBe('Wolf Beauty');
-    style.textContent = '.label { font-size: 10px; }';
+    style.textContent = '.label { font-size: 10px; } .spaced { letter-spacing: 1px; }';
     document.documentElement.style.removeProperty('--text-scale');
   });
 
@@ -192,24 +192,24 @@ describe('fitText', () => {
     await frame();
     expect(fontSize(element)).toBeCloseTo(8.25, 5);
     // As when a label turns bold: wider text the label cannot see.
-    style.textContent = '.label { font-size: 12px; }';
+    style.textContent = '.label { font-size: 12px; } .spaced { letter-spacing: 1px; }';
     action.update();
     await frame();
     expect(fontSize(element)).toBeCloseTo(9.6, 5);
-    style.textContent = '.label { font-size: 10px; }';
+    style.textContent = '.label { font-size: 10px; } .spaced { letter-spacing: 1px; }';
   });
 
   it('does not fit again for root style changes other than the text size', async () => {
     const { element } = label('Wolf Beauty', 55);
     fit(element);
     await frame();
-    style.textContent = '.label { font-size: 12px; }';
+    style.textContent = '.label { font-size: 12px; } .spaced { letter-spacing: 1px; }';
     document.documentElement.style.scrollPaddingTop = '52px';
     document.documentElement.style.scrollPaddingBottom = '120px';
     await Promise.resolve();
     await frame();
     expect(element.style.fontSize).toBe('8.25px');
-    style.textContent = '.label { font-size: 10px; }';
+    style.textContent = '.label { font-size: 10px; } .spaced { letter-spacing: 1px; }';
     document.documentElement.style.removeProperty('scroll-padding-top');
     document.documentElement.style.removeProperty('scroll-padding-bottom');
   });
@@ -243,12 +243,12 @@ describe('fitText', () => {
     fit(element);
     await frame();
     expect(fontSize(element)).toBeCloseTo(8.25, 5);
-    style.textContent = '.label { font-size: 12px; }';
+    style.textContent = '.label { font-size: 12px; } .spaced { letter-spacing: 1px; }';
     document.documentElement.setAttribute('data-spacing', 'extra');
     await Promise.resolve();
     await frame();
     expect(fontSize(element)).toBeCloseTo(9.6, 5);
-    style.textContent = '.label { font-size: 10px; }';
+    style.textContent = '.label { font-size: 10px; } .spaced { letter-spacing: 1px; }';
     document.documentElement.removeAttribute('data-spacing');
     await Promise.resolve();
     await frame();
@@ -267,7 +267,7 @@ describe('fitText', () => {
       await frame();
       expect(fontSize(element)).toBeCloseTo(8.25, 5);
       // A load reported after the fit that already used it changes nothing.
-      style.textContent = '.label { font-size: 12px; }';
+      style.textContent = '.label { font-size: 12px; } .spaced { letter-spacing: 1px; }';
       fonts.dispatchEvent(new Event('loadingdone'));
       await frame();
       expect(fontSize(element)).toBeCloseTo(8.25, 5);
@@ -277,8 +277,127 @@ describe('fitText', () => {
       await frame();
       expect(fontSize(element)).toBeCloseTo(9.6, 5);
     } finally {
-      style.textContent = '.label { font-size: 10px; }';
+      style.textContent = '.label { font-size: 10px; } .spaced { letter-spacing: 1px; }';
       Reflect.deleteProperty(document, 'fonts');
     }
+  });
+
+  it("a card's name shrinks to 60 % while its letters are spaced out", async () => {
+    // 14 characters are 84 px wide at 10 px; in 54 px they need 6.43 px, below the 75 % floor.
+    const spaced = label('Wolfsschönheit', 54).element;
+    spaced.classList.add('spaced');
+    mounted.push(fitCardName(spaced));
+    const plain = label('Wolfsschönheit', 54).element;
+    mounted.push(fitCardName(plain));
+    await frame();
+    expect(fontSize(spaced)).toBeCloseTo(6.25, 5);
+    expect(fits(spaced)).toBe(true);
+    expect(spaced.hasAttribute('title')).toBe(false);
+    expect(fontSize(plain)).toBeCloseTo(7.5, 5);
+    expect(plain.title).toBe('Wolfsschönheit');
+    // Other labels keep their 80 % floor however their letters are spaced.
+    const other = label('Wolfsschönheit', 54).element;
+    other.classList.add('spaced');
+    fit(other);
+    await frame();
+    expect(fontSize(other)).toBeCloseTo(8, 5);
+  });
+
+  it('fits again when a style sheet is added to the head', async () => {
+    const { element } = label('Wolf Beauty', 55);
+    fit(element);
+    await frame();
+    expect(fontSize(element)).toBeCloseTo(8.25, 5);
+    const added = document.createElement('style');
+    added.textContent = '.label { font-size: 12px !important; }';
+    try {
+      document.head.append(added);
+      await Promise.resolve();
+      await frame();
+      expect(fontSize(element)).toBeCloseTo(9.6, 5);
+    } finally {
+      added.remove();
+    }
+  });
+
+  it('fits again when a style sheet is added to the root, and when a linked sheet loads', async () => {
+    const { element } = label('Wolf Beauty', 55);
+    fit(element);
+    await frame();
+    const added = document.createElement('style');
+    added.textContent = '.label { font-size: 12px !important; }';
+    const link = document.createElement('link');
+    try {
+      document.documentElement.append(added);
+      await Promise.resolve();
+      await frame();
+      expect(fontSize(element)).toBeCloseTo(9.6, 5);
+      added.remove();
+      document.head.append(link);
+      await Promise.resolve();
+      await frame();
+      expect(fontSize(element)).toBeCloseTo(8.25, 5);
+      // A linked sheet's rules apply once it has loaded, after the link was added.
+      style.textContent = '.label { font-size: 12px; } .spaced { letter-spacing: 1px; }';
+      link.dispatchEvent(new Event('load'));
+      await frame();
+      expect(fontSize(element)).toBeCloseTo(9.6, 5);
+    } finally {
+      added.remove();
+      link.remove();
+      style.textContent = '.label { font-size: 10px; } .spaced { letter-spacing: 1px; }';
+    }
+  });
+});
+
+/**
+ * Card text that wraps `ADVANCE` em per character into lines `width` pixels wide, each 1.2 times
+ * its font size tall, in a box `room` pixels tall.
+ */
+function block(text: string, width: number, room: number): HTMLElement {
+  const element = document.createElement('span');
+  element.className = 'label';
+  element.textContent = text;
+  const size = (): number => parseFloat(getComputedStyle(element).fontSize);
+  const lines = (): number => Math.ceil((text.length * ADVANCE * size()) / width);
+  Object.defineProperties(element, {
+    clientWidth: { get: () => width },
+    clientHeight: { get: () => room },
+    scrollHeight: { get: () => Math.max(room, Math.ceil(lines() * size() * 1.2)) },
+  });
+  document.body.append(element);
+  return element;
+}
+
+describe('fitCardText', () => {
+  const card = (element: HTMLElement): void => {
+    mounted.push(fitCardText(element));
+  };
+
+  it('keeps text that fits at its normal size, wrapping as it was', async () => {
+    const element = block('Attack a Werewolf.', 60, 40);
+    card(element);
+    await frame();
+    expect(element.style.fontSize).toBe('');
+    expect(element.style.whiteSpace).toBe('');
+    expect(element.style.textOverflow).toBe('');
+  });
+
+  it('shrinks text taller than its box until its lines fit, no further', async () => {
+    // 60 characters make 6 lines 12 px tall at 10 px; in 48 px they first fit as 5 lines at 8 px.
+    const element = block('x'.repeat(60), 60, 48);
+    card(element);
+    await frame();
+    expect(fontSize(element)).toBeCloseTo(8, 5);
+    expect(element.scrollHeight).toBeLessThanOrEqual(element.clientHeight);
+    expect(element.hasAttribute('title')).toBe(false);
+  });
+
+  it('stops at 60 % of its normal size', async () => {
+    const element = block('x'.repeat(200), 60, 20);
+    card(element);
+    await frame();
+    expect(fontSize(element)).toBeCloseTo(6, 5);
+    expect(element.hasAttribute('title')).toBe(false);
   });
 });

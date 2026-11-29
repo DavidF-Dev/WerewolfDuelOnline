@@ -24,7 +24,7 @@ The app and the `wwd` tool speak English, German and Japanese. The app follows t
 
 ## Status
 
-Milestones M1 to M4 are complete: the rules engine, the local loop, online play, and the finished app, with its screens, settings, pausing and saved games, rematches, history with replays and stats, backups, and installing as an app that opens offline. M5 has added German and Japanese, and a rulebook and tutorial; it goes on with the deferred gameplay settings and a full accessibility audit.
+Milestones M1 to M4 are complete: the rules engine, the local loop, online play, and the finished app, with its screens, settings, pausing and saved games, rematches, history with replays and stats, backups, and installing as an app that opens offline. M5 is complete too: German and Japanese, a rulebook and tutorial, and an accessibility pass: a WCAG 2.2 AA audit whose serious and moderate findings, and several of its minor ones, were fixed for screen readers, keyboards and low vision.
 
 ## Repository layout
 

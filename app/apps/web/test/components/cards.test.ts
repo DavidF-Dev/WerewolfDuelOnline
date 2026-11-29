@@ -58,6 +58,8 @@ const written = (character: Character): string[] =>
 
 /** The drawn card around a card's button. */
 const drawn = (button: HTMLElement): HTMLElement => button.parentElement!;
+/** A card's hit area: its button, or its image when it only shows the card. */
+const hitArea = (): HTMLElement => document.querySelector<HTMLElement>('.hit')!;
 
 const parts = (scope: Element): string[] =>
   Array.from(scope.querySelectorAll<HTMLElement>('[data-part="face"] > [data-part]')).map(
@@ -247,7 +249,7 @@ describe('cards', () => {
   it('Tab after a press that left the card unfocused opens the popover', async () => {
     const user = userEvent.setup();
     const { container } = renderTarget({ character: 'witch' }, { size: 'target' });
-    const card = screen.getByRole('button');
+    const card = hitArea();
     await fireEvent.pointerDown(card, { button: 0, isPrimary: true });
     await fireEvent.pointerUp(card, { button: 0, isPrimary: true });
     expect(document.activeElement).not.toBe(card);
@@ -260,7 +262,7 @@ describe('cards', () => {
     vi.useFakeTimers();
     const onselect = vi.fn();
     const { container } = renderTarget('fool', { size: 'target', onselect });
-    const card = screen.getByRole('button');
+    const card = hitArea();
     await fireEvent.pointerDown(card, { button: 0, isPrimary: true });
     await vi.advanceTimersByTimeAsync(499);
     expect(container.querySelector('[data-part="popover"]')).toBeNull();
@@ -291,14 +293,14 @@ describe('cards', () => {
     for (const size of SIZES) {
       for (const [card, name] of expected) {
         const { unmount } = renderTarget(card, { size });
-        expect(screen.getByRole('button').getAttribute('aria-label')).toBe(name);
+        expect(hitArea().getAttribute('aria-label')).toBe(name);
         unmount();
       }
       for (const card of TARGET_CARDS) {
         for (const state of ['normal', 'disabled'] as const) {
           const reason = state === 'disabled' ? localiser.t('target-not-allowed') : undefined;
           const { unmount } = renderTarget(card, { size, state, reason });
-          const button = screen.getByRole('button');
+          const button = hitArea();
           expect(button.childElementCount).toBe(0);
           for (const child of Array.from(drawn(button).children).filter((el) => el !== button)) {
             expect(child.getAttribute('aria-hidden')).toBe('true');
@@ -325,7 +327,7 @@ describe('cards', () => {
     for (const character of CHARACTERS) {
       for (const size of ['large', 'medium'] as const) {
         const card = renderCharacter(character, { size });
-        const button = drawn(card.getByRole('button'));
+        const button = drawn(card.container.querySelector<HTMLElement>('.hit')!);
         expect(parts(button), `${character} at ${size}`).toEqual(['top', 'art', 'pills', 'text']);
         const top = button.querySelector('[data-part="top"]')!;
         expect(
@@ -342,7 +344,7 @@ describe('cards', () => {
         card.unmount();
       }
       const target = renderCharacter(character, { size: 'target' });
-      const button = drawn(target.getByRole('button'));
+      const button = drawn(target.container.querySelector<HTMLElement>('.hit')!);
       expect(parts(button)).toEqual(['top', 'art', 'pills']);
       expect(
         Array.from(button.querySelectorAll<HTMLElement>('[data-part="art"] > [data-part]')).map(
@@ -352,7 +354,7 @@ describe('cards', () => {
       target.unmount();
     }
     const fool = renderTarget('fool');
-    const button = drawn(fool.getByRole('button'));
+    const button = drawn(fool.container.querySelector<HTMLElement>('.hit')!);
     expect(parts(button)).toEqual(['top', 'art', 'text']);
     expect(button.querySelector('[data-part="initiative"]')?.textContent).toBe('–');
     expect(button.querySelector('[data-part="faction"]')).toBeNull();
@@ -388,5 +390,61 @@ describe('cards', () => {
     for (const row of rows) {
       expect(row.querySelector('.sample')?.getAttribute('aria-hidden')).toBe('true');
     }
+  });
+});
+
+describe('card modes', () => {
+  it('preview-only cards are focusable images that open the preview', async () => {
+    const user = userEvent.setup();
+    const { container } = renderCharacter('knight', { size: 'target' });
+    expect(screen.queryByRole('button')).toBeNull();
+    const card = screen.getByRole('img', { name: /^3, Knight, Human[.] / });
+    expect(card.tabIndex).toBe(0);
+    await user.tab();
+    expect(document.activeElement).toBe(card);
+    expect(container.querySelector('[data-part="popover"]')).not.toBeNull();
+    await user.keyboard('{Escape}');
+    expect(container.querySelector('[data-part="popover"]')).toBeNull();
+  });
+
+  it('a card that can be chosen is a button by default', () => {
+    renderCharacter('knight', { size: 'target', onselect: () => undefined });
+    expect(screen.getByRole('button', { name: /Knight/ })).toBeTruthy();
+    expect(screen.queryByRole('img', { name: /Knight/ })).toBeNull();
+  });
+
+  it('an inert card is aria-disabled with its reason, looks normal, and never selects', async () => {
+    const user = userEvent.setup();
+    const onselect = vi.fn();
+    const { container } = renderTarget(
+      { character: 'seer' },
+      { size: 'target', mode: 'inert', reason: 'Choose a character first.', onselect },
+    );
+    const card = screen.getByRole('button', { name: /Seer/ });
+    expect(card.getAttribute('aria-disabled')).toBe('true');
+    expect(card.getAttribute('aria-pressed')).toBeNull();
+    const described = card.getAttribute('aria-describedby') ?? '';
+    expect(document.getElementById(described)?.textContent).toBe('Choose a character first.');
+    const frame = card.closest('.frame')!;
+    for (const look of ['disabled', 'faded', 'crossed']) {
+      expect(frame.classList.contains(look), look).toBe(false);
+    }
+    await user.click(card);
+    expect(onselect).not.toHaveBeenCalled();
+    expect(container.querySelector('[data-part="reason"]')?.textContent).toBe(
+      'Choose a character first.',
+    );
+  });
+
+  it('a card is described by outside text too', () => {
+    const outside = document.createElement('p');
+    outside.id = 'outside-text';
+    outside.textContent = 'You: Knight targeting the Wolfen.';
+    document.body.append(outside);
+    renderCharacter('knight', { size: 'target', describedBy: 'outside-text' });
+    expect(screen.getByRole('img', { name: /Knight/ }).getAttribute('aria-describedby')).toBe(
+      'outside-text',
+    );
+    outside.remove();
   });
 });

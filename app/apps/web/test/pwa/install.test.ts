@@ -192,7 +192,7 @@ describe('install in Settings and Home', () => {
     const first = render(Home, { props: { localiser } });
     const card = await screen.findByRole('region', { name: 'Install the app' });
     await store.settings.put({ ...(await store.settings.get()), theme: 'dark' });
-    await user.click(within(card).getByRole('button', { name: 'Dismiss' }));
+    await user.click(within(card).getByRole('button', { name: 'Dismiss the install suggestion' }));
     expect(screen.queryByRole('region', { name: 'Install the app' })).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Settings' }));
     await waitFor(async () => expect((await store.settings.get()).installCardDismissed).toBe(true));

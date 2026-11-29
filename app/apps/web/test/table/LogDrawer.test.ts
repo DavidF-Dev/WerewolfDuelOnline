@@ -43,6 +43,16 @@ describe('LogDrawer', () => {
     }
   });
 
+  it('the log sheet opens with focus on its heading', async () => {
+    const state = stateFor(newGame(12), 'p1');
+    render(Table, { props: { localiser, state, onCommand: () => {} } });
+    await userEvent.click(screen.getByRole('button', { name: 'Game log and rules' }));
+    const sheet = screen.getByTestId('log-drawer');
+    expect(document.activeElement).toBe(
+      within(sheet).getByRole('heading', { level: 2, name: 'Game log and rules' }),
+    );
+  });
+
   it("rules drawer states the game's tiebreak", async () => {
     expect(await rulesText('hourglasses_then_badge')).toBe(
       'Lower initiative resolves first. On a tie, the player who placed more Hourglasses goes first, then the Badge holder.',

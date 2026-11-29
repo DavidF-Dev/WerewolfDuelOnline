@@ -34,7 +34,7 @@ describe('TargetGrid', () => {
       li.getAttribute('data-card'),
     );
     expect(shown).toEqual(['hunter', 'wolf_king', 'wolfen', 'seer', 'wolf_beauty', 'fool']);
-    expect(within(grid).getAllByRole('button')).toHaveLength(6);
+    expect(grid.querySelectorAll('.hit')).toHaveLength(6);
     expect(grid.querySelector('[data-part="in-hand"]')).toBeNull();
   });
 
@@ -42,10 +42,41 @@ describe('TargetGrid', () => {
     const hand = planFor(['knight', 'seer', 'villager']);
     expect(targets()).toHaveLength(9 - hand.length);
     for (const target of targets()) {
-      expect(target.getAttribute('aria-disabled'), target.getAttribute('aria-label')!).toBeNull();
       expect(frame(target).classList.contains('disabled')).toBe(false);
       expect(frame(target).classList.contains('faded')).toBe(false);
     }
+  });
+
+  it('targets before a character is chosen are aria-disabled with the reason', async () => {
+    const hand = planFor(['knight', 'seer', 'villager']);
+    for (const target of targets()) {
+      const name = target.getAttribute('aria-label')!;
+      expect(target.getAttribute('aria-disabled'), name).toBe('true');
+      expect(target.getAttribute('aria-pressed'), name).toBeNull();
+      const described = document.getElementById(target.getAttribute('aria-describedby') ?? '');
+      expect(described?.textContent, name).toBe('Choose a character first.');
+    }
+    const first = targets()[0]!;
+    const id = first.dataset['testid']!;
+    await userEvent.click(first);
+    expect(screen.getByTestId(id).getAttribute('aria-pressed'), 'not chosen').toBeNull();
+    expect(hand).toContain('knight');
+    await userEvent.click(screen.getByTestId('plan-character-knight'));
+    const wolfen = screen.getByTestId('target-wolfen');
+    expect(wolfen.getAttribute('aria-disabled')).toBeNull();
+    expect(wolfen.getAttribute('aria-describedby')).toBeNull();
+  });
+
+  it('a grid that only shows the cards draws them as focusable images', () => {
+    render(TargetGrid, { props: { localiser, hand: ['knight', 'witch', 'villager'] } });
+    const grid = screen.getByRole('region', { name: 'Targets' });
+    expect(within(grid).queryAllByRole('button')).toEqual([]);
+    const images = within(grid).getAllByRole('img', {
+      name: /, (Human|Werewolf)[.] |^The Fool[.]/,
+    });
+    expect(images).toHaveLength(6);
+    // The grid is one Tab stop, its first card; the arrow keys reach the others.
+    expect(images.map((image) => image.tabIndex)).toEqual([0, -1, -1, -1, -1, -1]);
   });
 
   it("targets the chosen character can't use are faded, not crossed", async () => {

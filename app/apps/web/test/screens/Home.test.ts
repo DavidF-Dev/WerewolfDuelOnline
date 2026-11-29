@@ -564,7 +564,9 @@ describe('Home', () => {
     it('dismissing it sets newcomerCardDismissed and hides it', async () => {
       const user = userEvent.setup();
       const panel = await newcomerPanel();
-      await user.click(within(panel!).getByRole('button', { name: 'Dismiss' }));
+      await user.click(
+        within(panel!).getByRole('button', { name: 'Dismiss the tutorial suggestion' }),
+      );
       expect(screen.queryByTestId('home-newcomer')).toBeNull();
       await waitFor(async () =>
         expect((await store.settings.get()).newcomerCardDismissed).toBe(true),

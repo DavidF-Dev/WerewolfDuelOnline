@@ -1,6 +1,14 @@
+<script lang="ts" module>
+  // The rules and the tutorial are fetched when first opened, apart from the start-up code.
+  const loadHowToPlay = () => import('./screens/HowToPlay.svelte');
+  const loadRules = () => import('./screens/Rules.svelte');
+  const loadTutorial = () => import('./screens/Tutorial.svelte');
+</script>
+
 <script lang="ts">
   import { tick } from 'svelte';
   import { provideAppBanner } from './banner.js';
+  import LazyScreen from './components/LazyScreen.svelte';
   import UnofficialNotice from './components/UnofficialNotice.svelte';
   import UpdateBanner from './components/UpdateBanner.svelte';
   import { route } from './router.js';
@@ -9,15 +17,12 @@
   import Home from './screens/Home.svelte';
   import History from './screens/History.svelte';
   import Host from './screens/Host.svelte';
-  import HowToPlay from './screens/HowToPlay.svelte';
   import Join from './screens/Join.svelte';
   import JoinOnline from './screens/JoinOnline.svelte';
   import Rejoin from './screens/Rejoin.svelte';
   import Replay from './screens/Replay.svelte';
-  import Rules from './screens/Rules.svelte';
   import Settings from './screens/Settings.svelte';
   import Stats from './screens/Stats.svelte';
-  import Tutorial from './screens/Tutorial.svelte';
   import { activeLocaliser } from './settings/language.svelte.js';
   import { showScreenTop } from './shell.js';
 
@@ -74,11 +79,40 @@
     {:else if $route.name === 'stats'}
       <Stats {localiser} />
     {:else if $route.name === 'how-to-play'}
-      <HowToPlay {localiser} />
+      <LazyScreen
+        load={loadHowToPlay}
+        title={localiser.t('how-to-play-heading')}
+        back={localiser.t('back')}
+        failed={localiser.t('screen-load-failed')}
+        reload={localiser.t('update-reload')}
+        testId="how-to-play"
+      >
+        {#snippet children(screen)}<screen.default {localiser} />{/snippet}
+      </LazyScreen>
     {:else if $route.name === 'tutorial'}
-      <Tutorial {localiser} />
+      <LazyScreen
+        load={loadTutorial}
+        title={localiser.t('tutorial-heading')}
+        back={localiser.t('back')}
+        failed={localiser.t('screen-load-failed')}
+        reload={localiser.t('update-reload')}
+        status={localiser.t('tutorial-starting')}
+        testId="tutorial"
+      >
+        {#snippet children(screen)}<screen.default {localiser} />{/snippet}
+      </LazyScreen>
     {:else if $route.name === 'rules'}
-      <Rules {localiser} section={$route.section} />
+      {@const section = $route.section}
+      <LazyScreen
+        load={loadRules}
+        title={localiser.t(`rules-${section}-title`)}
+        back={localiser.t('back')}
+        failed={localiser.t('screen-load-failed')}
+        reload={localiser.t('update-reload')}
+        testId="rules"
+      >
+        {#snippet children(screen)}<screen.default {localiser} {section} />{/snippet}
+      </LazyScreen>
     {:else}
       <Home {localiser} />
     {/if}

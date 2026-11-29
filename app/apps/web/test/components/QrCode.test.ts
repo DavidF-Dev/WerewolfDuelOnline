@@ -10,18 +10,18 @@ const darkModules = (link: string): number =>
 
 describe('QrCode', () => {
   it('qr encodes the invite link', () => {
-    const { container } = render(QrCode, { props: { link: LINK } });
-    const image = screen.getByRole('img', { name: LINK });
+    const { container } = render(QrCode, { props: { link: LINK, label: 'Invite' } });
+    const image = screen.getByRole('img', { name: 'Invite' });
     expect(image.tagName.toLowerCase()).toBe('svg');
     const path = container.querySelector('path')!.getAttribute('d')!;
     expect(path.match(/h1v1h-1z/g)).toHaveLength(darkModules(LINK));
   });
 
   it('draws a different code for a different link', () => {
-    const first = render(QrCode, { props: { link: LINK } });
+    const first = render(QrCode, { props: { link: LINK, label: 'Invite' } });
     const a = first.container.querySelector('path')!.getAttribute('d');
     first.unmount();
-    const second = render(QrCode, { props: { link: `${LINK}?server=x` } });
+    const second = render(QrCode, { props: { link: `${LINK}?server=x`, label: 'Invite' } });
     expect(second.container.querySelector('path')!.getAttribute('d')).not.toBe(a);
   });
 });

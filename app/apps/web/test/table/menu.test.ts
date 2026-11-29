@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { Command } from '@wwd/engine';
 import { createLocaliser } from '@wwd/client-core';
 import ContinueElsewhere from '../../src/components/ContinueElsewhere.svelte';
+import QrCode from '../../src/components/QrCode.svelte';
 import { DEFAULT_SERVER, rejoinLink } from '../../src/online.js';
 import Table from '../../src/screens/Table.svelte';
 import { setDisplaySettings } from '../../src/settings/display.svelte.js';
@@ -88,7 +89,11 @@ describe('Continue on another device', () => {
     const qr = screen.getByTestId('rejoin-qr');
     const link = rejoinLink('K7Q2MX', 'p1', DEFAULT_SERVER);
     expect(link).toBe(`${location.origin}${location.pathname}#/rejoin?code=K7Q2MX&seat=p1`);
-    expect(within(qr).getByText(link)).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'QR code of the rejoin link' })).toBe(qr);
+    const drawn = render(QrCode, { props: { link, label: 'Expected', testId: 'expected-qr' } });
+    expect(qr.querySelector('path')?.getAttribute('d'), 'it holds the rejoin link').toBe(
+      drawn.getByTestId('expected-qr').querySelector('path')?.getAttribute('d'),
+    );
     expect(qr.outerHTML).not.toContain('4821');
     expect(container.contains(qr)).toBe(true);
   });

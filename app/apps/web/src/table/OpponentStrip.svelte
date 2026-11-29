@@ -97,7 +97,7 @@
       />
     </div>
   </div>
-  <Chip class="status" data-testid="opponent-plan" fit>
+  <Chip class="status" data-testid="opponent-plan" data-sealed={sealed ? '' : undefined} fit>
     {#snippet icon()}{#if sealed && !waitingForMe}<span aria-hidden="true">✓</span>{/if}{/snippet}
     {waitingForMe ? l.t('opponent-waiting-for-you') : status}
   </Chip>

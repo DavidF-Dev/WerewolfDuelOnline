@@ -169,13 +169,14 @@
           <Label id="{uid}-seat">{l.t('rejoin-seat-legend')}</Label>
           <Segmented
             labelledby="{uid}-seat"
+            describedby={problems.seat ? `${uid}-seat-error` : undefined}
             stretch
             value={seat ?? ''}
             options={seatOptions}
             onchange={(value) => (seat = value === '' ? undefined : value)}
           />
           {#if problems.seat}
-            <p class="error" role="alert">{l.t('rejoin-seat-missing')}</p>
+            <p id="{uid}-seat-error" class="error" role="alert">{l.t('rejoin-seat-missing')}</p>
           {/if}
         </div>
         <div class="field">
@@ -188,13 +189,13 @@
             autocomplete="off"
             maxlength="4"
             aria-invalid={problems.pin}
-            aria-describedby="{uid}-pin-hint"
+            aria-describedby={problems.pin ? `${uid}-pin-hint ${uid}-pin-error` : `${uid}-pin-hint`}
             data-testid="rejoin-pin"
             bind:value={pin}
           />
           <p id="{uid}-pin-hint" class="hint">{l.t('rejoin-pin-hint')}</p>
           {#if problems.pin}
-            <p class="error" role="alert">{l.t('rejoin-pin-invalid')}</p>
+            <p id="{uid}-pin-error" class="error" role="alert">{l.t('rejoin-pin-invalid')}</p>
           {/if}
         </div>
         <Button type="submit" variant="primary" data-testid="rejoin-submit"

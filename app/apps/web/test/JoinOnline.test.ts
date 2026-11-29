@@ -329,7 +329,7 @@ describe('join screens', () => {
     const order = [
       within(invite).getByText('Join code'),
       within(invite).getByTestId('invite-code'),
-      within(invite).getByRole('img', { name: /#\/join\/K7Q2MX$/ }),
+      within(invite).getByRole('img', { name: 'QR code of the invite link' }),
       within(invite).getByRole('button', { name: 'Copy code' }),
       within(invite).getByRole('button', { name: 'Share link' }),
       within(invite).getByRole('list', { name: 'Game options' }),

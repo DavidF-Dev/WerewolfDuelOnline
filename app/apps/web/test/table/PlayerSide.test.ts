@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/svelte';
+import { render, screen, within } from '@testing-library/svelte';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Character, TargetCard } from '@wwd/engine';
 import { createLocaliser } from '@wwd/client-core';
@@ -38,10 +38,18 @@ function renderSide(props: Props) {
     side.querySelector<HTMLElement>(`[data-part="${name}"]`);
   const chips = (): string[] =>
     Array.from(
-      side.querySelectorAll<HTMLElement>('[data-part="side-target"]:not([hidden])'),
-      (chip) => chip.textContent?.trim() ?? '',
+      side.querySelectorAll<HTMLElement>(
+        '[data-part="side-target"]:not([hidden], [data-overflow])',
+      ),
+      (chip) => chip.querySelector('[aria-hidden="true"]')?.textContent?.trim() ?? '',
     );
-  return { ...result, side, part, chips };
+  // What a screen reader hears when it reaches the side's card: its name, then its description.
+  const description = (): string => {
+    const card = side.querySelector<HTMLElement>('.hit');
+    const ids = card?.getAttribute('aria-describedby')?.split(' ') ?? [];
+    return ids.map((id) => document.getElementById(id)?.textContent ?? '').join(' ');
+  };
+  return { ...result, side, part, chips, description };
 }
 
 /** Lays the chips out two to a row, 20 px apart, as `offsetTop` reports them. */
@@ -51,8 +59,10 @@ function twoChipsARow(): () => void {
     configurable: true,
     get(this: HTMLElement) {
       const parent = this.parentElement;
-      if (parent === null || this.hidden) return 0;
-      const shown = Array.from(parent.children).filter((child) => !(child as HTMLElement).hidden);
+      const out = (item: HTMLElement): boolean =>
+        item.hidden || item.dataset['overflow'] !== undefined;
+      if (parent === null || out(this)) return 0;
+      const shown = Array.from(parent.children).filter((child) => !out(child as HTMLElement));
       return Math.floor(shown.indexOf(this) / 2) * 20;
     },
   });
@@ -86,9 +96,16 @@ describe('PlayerSide', () => {
   });
 
   it('a changed initiative reads 4 → 3', () => {
-    const { part, side } = renderSide({ ...KNIGHT, initiative: { printed: 4, effective: 3 } });
+    const { part, description } = renderSide({
+      ...KNIGHT,
+      initiative: { printed: 4, effective: 3 },
+    });
     expect(part('side-initiative')?.textContent?.trim()).toBe('Initiative 4 → 3');
-    expect(side.getAttribute('aria-label')).toContain('Initiative 3 (printed 4)');
+    expect(part('side-initiative')?.getAttribute('aria-hidden'), 'its arrow is not read').toBe(
+      'true',
+    );
+    expect(part('side-initiative-spoken')?.textContent).toBe('Initiative 3 (printed 4)');
+    expect(description()).toContain('Initiative 3 (printed 4)');
   });
 
   it('a face-down side reads Initiative ? and shows the pill', () => {
@@ -98,12 +115,11 @@ describe('PlayerSide', () => {
     expect(initiative.textContent?.trim()).toBe('Initiative ?');
     expect(initiative.classList).toContain('muted');
     expect(side.querySelector('.card'), 'no character card').toBeNull();
-    expect(part('side-face-down')).not.toBeNull();
+    expect(screen.getByRole('img', { name: 'Character face down' })).toBe(part('side-face-down'));
+    expect(part('side-initiative-spoken')?.textContent).toBe('Initiative unknown');
     expect(part('side-pill')).not.toBeNull();
     expect(chips()).toEqual([]);
-    expect(side.getAttribute('aria-label')).toBe(
-      'Opponent: character face down, initiative unknown.',
-    );
+    expect(side.getAttribute('aria-label')).toBe("Opponent's side");
   });
 
   it('the pill reads +?, +0 and +n, muted for +? and +0', () => {
@@ -128,11 +144,11 @@ describe('PlayerSide', () => {
 
   it('one chip per target in card order', () => {
     const targets: TargetCard[] = ['fool', { character: 'wolfen' }, { character: 'wolf_king' }];
-    const { chips, part, side } = renderSide({ ...KNIGHT, targets });
+    const { chips, part, description } = renderSide({ ...KNIGHT, targets });
     expect(chips()).toEqual(['→ Fool', '→ Wolfen', '→ Wolf King']);
     expect(part('side-more')?.hidden, 'no "+n" while every chip fits').toBe(true);
     expect(part('side-pill'), 'chips instead of the pill').toBeNull();
-    expect(side.getAttribute('aria-label')).toBe(
+    expect(description()).toBe(
       `You: ${planText(localiser, { character: 'knight', targets })}. Initiative 4.`,
     );
   });
@@ -146,7 +162,7 @@ describe('PlayerSide', () => {
       { character: 'witch' },
       { character: 'villager' },
     ];
-    const { chips, part, side } = renderSide({
+    const { chips, part, description } = renderSide({
       ...KNIGHT,
       character: 'wolf_king',
       initiative: { printed: 2, effective: 2 },
@@ -157,13 +173,34 @@ describe('PlayerSide', () => {
     expect(more.hidden).toBe(false);
     expect(more.textContent?.trim()).toBe('+2');
     const shown = Array.from(part('side-targets')!.children).filter(
-      (child) => !(child as HTMLElement).hidden,
+      (child) => !(child as HTMLElement).hidden && !(child as HTMLElement).dataset['overflow'],
     );
     expect(new Set(shown.map((child) => (child as HTMLElement).offsetTop)).size).toBe(2);
-    const label = side.getAttribute('aria-label') ?? '';
+    const label = description();
     for (const name of ['Hunter', 'Knight', 'Seer', 'Witch', 'Villager']) {
-      expect(label, `the full list names the ${name}`).toContain(name);
+      expect(label, `the card's description names the ${name}`).toContain(name);
     }
+  });
+
+  it('with more targets than chips, every target is still heard and "+n" is not', () => {
+    restore = twoChipsARow();
+    const names = ['Hunter', 'Knight', 'Seer', 'Witch', 'Villager'];
+    const targets: TargetCard[] = ['hunter', 'knight', 'seer', 'witch', 'villager'].map(
+      (character) => ({ character }) as TargetCard,
+    );
+    const { side, part } = renderSide({
+      ...KNIGHT,
+      character: 'wolf_king',
+      initiative: { printed: 2, effective: 2 },
+      targets,
+    });
+    expect(part('side-more')?.textContent?.trim(), 'the eye sees +2').toBe('+2');
+    expect(part('side-more')?.getAttribute('aria-hidden')).toBe('true');
+    const list = within(side).getByRole('list', { name: 'Targets' });
+    const heard = within(list)
+      .getAllByRole('listitem')
+      .map((item) => item.querySelector('.visually-hidden')?.textContent);
+    expect(heard, 'all five names, and no "+2"').toEqual(names);
   });
 
   it('a showdown side says in its name whether it acts first or second', () => {
@@ -172,14 +209,44 @@ describe('PlayerSide', () => {
       [2, 'Acts second.'],
     ] as const) {
       const result = render(PlayerSide, { props: { localiser, ...KNIGHT, position } });
-      const name = result.container.querySelector('[role="group"]')?.getAttribute('aria-label');
+      const card = result.container.querySelector('.hit');
+      const name = document.getElementById(
+        card?.getAttribute('aria-describedby') ?? '',
+      )?.textContent;
       expect(name).toBe(
         `You: ${planText(localiser, { character: 'knight', targets: [...KNIGHT.targets!] })}. Initiative 4. ${said}`,
       );
       result.unmount();
     }
-    const { side } = renderSide(KNIGHT);
-    expect(side.getAttribute('aria-label'), 'unsaid without a position').not.toMatch(/Acts/);
+    const { description } = renderSide(KNIGHT);
+    expect(description(), 'unsaid without a position').not.toMatch(/Acts/);
+  });
+
+  it("a side's who, initiative and targets are in the accessibility tree", () => {
+    for (const [who, name] of [
+      ['you', 'Your side'],
+      ['opponent', "Opponent's side"],
+    ] as const) {
+      const { side, part, unmount } = renderSide({ ...KNIGHT, who });
+      expect(screen.getByRole('group', { name })).toBe(side);
+      for (const shown of ['side-who', 'side-initiative', 'side-targets']) {
+        expect(part(shown)?.closest('[aria-hidden="true"]'), shown).toBeNull();
+      }
+      const list = within(side).getByRole('list', { name: 'Targets' });
+      const heard = within(list)
+        .getAllByRole('listitem')
+        .map((item) => item.querySelector('.visually-hidden')?.textContent);
+      expect(heard, 'each target by name, without its arrow').toEqual(['Wolfen', 'Fool']);
+      unmount();
+    }
+  });
+
+  it("the card is described by its side's text", () => {
+    const { side, description } = renderSide(KNIGHT);
+    const card = within(side).getByRole('img', { name: /^3, Knight, Human[.] / });
+    expect(card.getAttribute('aria-describedby')).not.toBeNull();
+    const plan = planText(localiser, { character: 'knight', targets: [...KNIGHT.targets!] });
+    expect(description()).toBe(`You: ${plan}. Initiative 4.`);
   });
 
   it('the character name is not repeated beside the card', () => {
@@ -191,6 +258,6 @@ describe('PlayerSide', () => {
       .map((element) => element.textContent ?? '')
       .join(' ');
     expect(beside).not.toContain('Knight');
-    expect(screen.getByRole('button', { name: /Knight/ })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /Knight/ })).toBeTruthy();
   });
 });

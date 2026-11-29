@@ -3,7 +3,7 @@
   import type { Localiser } from '@wwd/client-core';
   import { NO_PILLS, faction, initiative, pillsOf } from '../cards.js';
   import { abilityText, cardText, characterLabel, characterName } from '../text.js';
-  import CardButton, { type CardSize, type CardState } from './CardButton.svelte';
+  import CardButton, { type CardMode, type CardSize, type CardState } from './CardButton.svelte';
 
   interface Props {
     localiser: Localiser;
@@ -12,11 +12,25 @@
     state?: CardState;
     /** Why the card can't be chosen: announced while it is disabled, and shown on focus or a tap. */
     reason?: string;
+    /** The ids of elements outside the card that also describe it. */
+    describedBy?: string;
+    /** What the card is: `choose` when it has `onselect`, else `preview`, by default. */
+    mode?: CardMode;
     onselect?: () => void;
     testId?: string;
   }
 
-  let { localiser: l, card, size, state, reason, onselect, testId }: Props = $props();
+  let {
+    localiser: l,
+    card,
+    size,
+    state,
+    reason,
+    describedBy,
+    mode,
+    onselect,
+    testId,
+  }: Props = $props();
 </script>
 
 {#if card === 'fool'}
@@ -31,6 +45,8 @@
     {size}
     {state}
     {reason}
+    {describedBy}
+    {mode}
     {onselect}
     {testId}
   />
@@ -46,6 +62,8 @@
     {size}
     {state}
     {reason}
+    {describedBy}
+    {mode}
     {onselect}
     {testId}
   />

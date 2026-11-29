@@ -47,6 +47,8 @@ describe('RoundSummary', () => {
     const card = within(summary).getByTestId('round-set-aside-card');
     expect(card.getAttribute('aria-label')).toMatch(/^5, Seer, /);
     expect(card.closest('.card')?.classList, 'a target-size card').toContain('target');
+    expect(card.getAttribute('role'), 'only shown, so an image, not a button').toBe('img');
+    expect(card.tabIndex, 'focus still opens the larger card').toBe(0);
     expect(badge).toBe('Your opponent takes the Badge for round 2.');
   });
 

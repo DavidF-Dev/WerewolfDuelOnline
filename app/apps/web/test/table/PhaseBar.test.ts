@@ -1,16 +1,28 @@
-import { render, screen } from '@testing-library/svelte';
+import { render, screen, waitFor } from '@testing-library/svelte';
 import { afterEach, describe, expect, it } from 'vitest';
-import { createLocaliser } from '@wwd/client-core';
+import { createLocaliser, plainText } from '@wwd/client-core';
+import { spokenText } from '../../src/kit/announce.js';
 import Table from '../../src/screens/Table.svelte';
 import { setDisplaySettings } from '../../src/settings/display.svelte.js';
 import { DEFAULT_SETTINGS } from '../../src/settings/settings.js';
 import { potionState } from '../../src/gallery/fixtures.js';
+import { coachFor } from '../../src/tutorial/coach.js';
+import { TUTORIAL_STEPS } from '../../src/tutorial/script.js';
 import { newGame, playUntil, stateFor } from '../games.js';
 
 const localiser = createLocaliser('en');
 afterEach(() => setDisplaySettings(DEFAULT_SETTINGS));
 
 describe('PhaseBar', () => {
+  it("the phase's step is inside the Actions region", () => {
+    render(Table, {
+      props: { localiser, state: stateFor(newGame(12), 'p1'), onCommand: () => {} },
+    });
+    const step = screen.getByTestId('phase-step');
+    expect(step.textContent).toBe('Plan');
+    expect(screen.getByRole('region', { name: 'Actions' }).contains(step)).toBe(true);
+  });
+
   it('adds a rules hint under the instruction only while rules hints are on', () => {
     const state = potionState();
     const { unmount } = render(Table, { props: { localiser, state, onCommand: () => {} } });
@@ -74,5 +86,20 @@ describe('PhaseBar', () => {
     expect(screen.getByTestId('reveal-note').textContent).toContain(
       'Lower initiative resolves first.',
     );
+  });
+});
+
+describe('PhaseBar coach', () => {
+  it('reads the coach out as one plain sentence, its rich text hidden', async () => {
+    const coach = coachFor(localiser, TUTORIAL_STEPS[2]!, () => {});
+    render(Table, {
+      props: { localiser, state: stateFor(newGame(12), 'p1'), onCommand: () => {}, coach },
+    });
+    const sentence = plainText(coach.text);
+    expect(screen.getByTestId('coach-text').getAttribute('aria-hidden')).toBe('true');
+    const instruction = screen.getByTestId('phase-instruction');
+    expect(spokenText(instruction)).toBe(sentence);
+    const live = screen.getByTestId('phase-announcement');
+    await waitFor(() => expect(live.textContent).toBe(sentence));
   });
 });

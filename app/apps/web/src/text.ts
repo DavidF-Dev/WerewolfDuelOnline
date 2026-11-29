@@ -188,16 +188,14 @@ export function instructionText(l: Localiser, state: GameClientState): string {
   return l.t(INSTRUCTIONS[state.pending?.kind ?? 'none']);
 }
 
-/** Each marker line shown for a player, in display order. */
-export function markerLines(l: Localiser, player: PlayerView, hasBadge: boolean): string[] {
+/** Each marker count of a player, in display order; the Potion and the Badge are said apart. */
+export function markerLines(l: Localiser, player: PlayerView): string[] {
   return [
     l.t('count-health', { n: player.health }),
     l.t('count-cross', { n: player.cross }),
     l.t('count-fang', { n: player.fang }),
     l.t('count-hourglass', { n: player.hourglass }),
     ...(player.placed > 0 ? [l.t('count-placed', { n: player.placed })] : []),
-    ...(player.potion ? [l.t('holds-potion')] : []),
-    ...(hasBadge ? [l.t('holds-badge')] : []),
   ];
 }
 
@@ -229,4 +227,40 @@ export function stopReasonText(
   if (reason === null) return null;
   if (reason === 'rejected') return rejectionText(l, lastError, true);
   return l.t(`stop-${reason.replaceAll('_', '-')}`);
+}
+
+/** A run of a message's text, and whether it is one of the names that stay in English. */
+export interface NameRun {
+  text: string;
+  english: boolean;
+}
+
+/**
+ * `text` split around the game's and the publisher's names, which are English in every language,
+ * so that they can be marked as English; English text is one run.
+ */
+export function nameRuns(l: Localiser, text: string): NameRun[] {
+  if (l.language === 'en') return [{ text, english: false }];
+  const names = [l.t('game-name'), l.t('publisher-name')];
+  const runs: NameRun[] = [];
+  let rest = text;
+  while (rest !== '') {
+    let at = -1;
+    let found = '';
+    for (const name of names) {
+      const index = rest.indexOf(name);
+      if (index !== -1 && (at === -1 || index < at)) {
+        at = index;
+        found = name;
+      }
+    }
+    if (at === -1) {
+      runs.push({ text: rest, english: false });
+      break;
+    }
+    if (at > 0) runs.push({ text: rest.slice(0, at), english: false });
+    runs.push({ text: found, english: true });
+    rest = rest.slice(at + found.length);
+  }
+  return runs;
 }

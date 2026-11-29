@@ -1,5 +1,10 @@
 <script lang="ts" module>
   export type CardState = 'normal' | 'selected' | 'disabled';
+  /**
+   * `choose` is a button that chooses the card; `preview` is a focusable image that only shows the
+   * card larger; `inert` is a button that can't be pressed yet, and says why through its reason.
+   */
+  export type CardMode = 'choose' | 'preview' | 'inert';
   export type { CardFaction, CardSize } from './CardFace.svelte';
 
   /** How long a pointer must be held on a smaller card to show it at large size. */
@@ -13,6 +18,7 @@
   import type { RichPart } from '@wwd/client-core';
   import type { AbilityPill } from '../cards.js';
   import type { CardArtId } from '../themes/resolve.js';
+  import { focusedByApp } from '../kit/roving.js';
   import CardFace, { type CardFaction, type CardSize } from './CardFace.svelte';
 
   interface Props {
@@ -30,10 +36,15 @@
     text: readonly RichPart[];
     size?: CardSize;
     state?: CardState;
-    /** Why the card can't be chosen: announced while it is disabled, and shown on focus or a tap. */
+    /**
+     * Why the card can't be chosen: announced while it is disabled or inert, and shown on focus or
+     * a tap.
+     */
     reason?: string;
-    /** A description announced while the card is not disabled, such as why it is only shown. */
-    description?: string;
+    /** The ids of elements outside the card that also describe it. */
+    describedBy?: string;
+    /** What the card is: `choose` when it has `onselect`, else `preview`, by default. */
+    mode?: CardMode;
     onselect?: () => void;
     /** Whether choosing the card toggles it on and off, rather than acting at once. */
     toggle?: boolean;
@@ -51,22 +62,32 @@
     size = 'large',
     state: shownState = 'normal',
     reason,
-    description,
+    describedBy,
+    mode: givenMode,
     onselect,
     toggle = true,
     testId,
   }: Props = $props();
   const uid = $props.id();
 
+  const mode = $derived<CardMode>(givenMode ?? (onselect === undefined ? 'preview' : 'choose'));
+  const preview = $derived(mode === 'preview');
   const disabled = $derived(shownState === 'disabled');
-  const actionable = $derived(onselect !== undefined);
+  // An inert card is drawn as it is, but can't be pressed while its reason holds.
+  const blocked = $derived(disabled || mode === 'inert');
+  const actionable = $derived(mode === 'choose' && onselect !== undefined);
   const inspectable = $derived(size !== 'large');
-  const showReason = $derived(disabled && reason !== undefined);
-  const described = $derived(showReason ? reason : disabled ? undefined : description);
+  const showReason = $derived(blocked && reason !== undefined);
+  const described = $derived(showReason ? reason : undefined);
+  const descriptions = $derived(
+    [described === undefined ? null : `${uid}-reason`, describedBy ?? null]
+      .filter((id) => id !== null)
+      .join(' ') || undefined,
+  );
   // A target card that can't be chosen is drawn faded; a card of any other size is crossed out.
   const faded = $derived(disabled && size === 'target');
 
-  let button = $state<HTMLButtonElement>();
+  let button = $state<HTMLElement>();
   let open = $state(false);
   let reasonOpen = $state(false);
   let pointerUsed = false;
@@ -78,8 +99,8 @@
     pressedLong = false;
     // A pointer's click ends the long press that opened the popover; a key's click still chooses.
     if (afterLongPress && event.detail > 0) return;
-    if (disabled) reasonOpen = showReason;
-    else onselect?.();
+    if (blocked) reasonOpen = showReason;
+    else if (actionable) onselect?.();
   }
 
   // A key press after a pointer press means the keyboard is in use, even if the card never took focus.
@@ -104,9 +125,9 @@
     clearTimeout(pressTimer);
   }
 
-  // Only keyboard focus opens the popover; some browsers focus a tapped button after the pointer is up.
+  // Only keyboard focus the person moves opens the popover; a tapped button may take focus late.
   function focused(): void {
-    if (pointerUsed || !button?.matches(':focus-visible')) return;
+    if (pointerUsed || focusedByApp() || !button?.matches(':focus-visible')) return;
     if (inspectable) open = true;
     reasonOpen = showReason;
   }
@@ -191,31 +212,54 @@
     class:crossed={disabled && !faded}
     class:actionable
   >
-    <!-- The face is drawn over the button, not inside it: the button's name says all the face shows. -->
-    <button
-      bind:this={button}
-      type="button"
-      class="hit"
-      class:selected={shownState === 'selected'}
-      class:disabled
-      class:actionable
-      aria-label={label}
-      aria-pressed={onselect === undefined || !toggle ? undefined : shownState === 'selected'}
-      aria-disabled={disabled ? 'true' : undefined}
-      aria-describedby={described === undefined ? undefined : `${uid}-reason`}
-      data-testid={testId}
-      onclick={select}
-      onfocus={focused}
-      onblur={blurred}
-      onkeydown={keydown}
-      onpointerdown={pressStart}
-      onpointerup={pressEnd}
-      onpointercancel={pressEnd}
-      onpointerleave={pressEnd}
-      oncontextmenu={(event) => {
-        if (inspectable) event.preventDefault();
-      }}
-    ></button>
+    <!-- The face is drawn over the hit area, not inside it: the area's name says all the face shows. -->
+    {#if preview}
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+      <span
+        bind:this={button}
+        class="hit"
+        role="img"
+        tabindex="0"
+        aria-label={label}
+        aria-describedby={descriptions}
+        data-testid={testId}
+        onfocus={focused}
+        onblur={blurred}
+        onkeydown={keydown}
+        onpointerdown={pressStart}
+        onpointerup={pressEnd}
+        onpointercancel={pressEnd}
+        onpointerleave={pressEnd}
+        oncontextmenu={(event) => {
+          if (inspectable) event.preventDefault();
+        }}
+      ></span>
+    {:else}
+      <button
+        bind:this={button}
+        type="button"
+        class="hit"
+        class:selected={shownState === 'selected'}
+        class:disabled
+        class:actionable
+        aria-label={label}
+        aria-pressed={!actionable || !toggle ? undefined : shownState === 'selected'}
+        aria-disabled={blocked ? 'true' : undefined}
+        aria-describedby={descriptions}
+        data-testid={testId}
+        onclick={select}
+        onfocus={focused}
+        onblur={blurred}
+        onkeydown={keydown}
+        onpointerdown={pressStart}
+        onpointerup={pressEnd}
+        onpointercancel={pressEnd}
+        onpointerleave={pressEnd}
+        oncontextmenu={(event) => {
+          if (inspectable) event.preventDefault();
+        }}
+      ></button>
+    {/if}
     <CardFace {name} {faction} {initiative} {art} {size} {pills} {text} />
     {#if shownState === 'selected'}
       <svg class="tick" viewBox="0 0 24 24" aria-hidden="true">
@@ -263,7 +307,7 @@
   .card {
     border-radius: 9px;
     display: block;
-    height: var(--card-large-height);
+    min-height: var(--card-large-height);
     position: relative;
     transition:
       translate var(--motion-fast) ease-out,
@@ -287,11 +331,13 @@
 
   .card.medium {
     height: var(--card-medium-height);
+    min-height: 0;
     width: var(--card-medium-width);
   }
 
   .card.target {
     height: var(--card-target-height);
+    min-height: 0;
     width: var(--card-target-width);
   }
 
@@ -437,7 +483,7 @@
   .popover-card {
     display: block;
     filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--ink) 30%, transparent));
-    height: var(--card-large-height);
+    min-height: var(--card-large-height);
     position: relative;
     width: var(--card-large-width);
   }

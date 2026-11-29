@@ -23,9 +23,11 @@
     open: boolean;
     /** Closes the sheet. */
     onclose: () => void;
+    /** The event from which on nothing is read out yet, such as a showdown result not yet shown. */
+    heldFrom?: number | null;
   }
 
-  let { localiser: l, events, seat, tiebreak, open, onclose }: Props = $props();
+  let { localiser: l, events, seat, tiebreak, open, onclose, heldFrom = null }: Props = $props();
   const settings = tableSettings();
   let rulesOpen = $state(false);
   // The full rules close with the log, so they never reopen by themselves with it.
@@ -33,9 +35,6 @@
     if (!open) rulesOpen = false;
   });
   const uid = $props.id();
-
-  /** How many recent announcements stay in the live log. */
-  const ANNOUNCED = 8;
 
   // Events already held when the table opened are in the log but are not read out.
   const openedAt = untrack(() => events.at(-1)?.[0] ?? -1);
@@ -50,12 +49,34 @@
     return null;
   }
 
-  const announcements = $derived(
-    events.filter(([seq, event]) => seq > openedAt && actor(event.kind) !== seat).slice(-ANNOUNCED),
-  );
+  /** The events read out so far, in order; each is read once. */
+  let announcements = $state.raw<Array<[number, Event]>>([]);
+  // The last event passed on to be read out, or passed over as this seat's own.
+  let reached = openedAt;
+  $effect.pre(() => {
+    const ready = events.filter(([seq]) => seq > reached && (heldFrom === null || seq < heldFrom));
+    const last = ready.at(-1);
+    if (last === undefined) return;
+    reached = last[0];
+    const fresh = ready.filter(([, event]) => actor(event.kind) !== seat);
+    if (fresh.length > 0) announcements = [...untrack(() => announcements), ...fresh];
+  });
+  // A change of language empties the log rather than reword it, which would read it all again.
+  let wordedIn = untrack(() => l);
+  $effect.pre(() => {
+    if (l === wordedIn) return;
+    wordedIn = l;
+    announcements = [];
+  });
 </script>
 
-<div class="visually-hidden" role="log" aria-live="polite" aria-label={l.t('announcer-label')}>
+<div
+  class="visually-hidden"
+  role="log"
+  aria-live="polite"
+  aria-label={l.t('announcer-label')}
+  data-testid="announcer"
+>
   {#each announcements as [seq, event] (seq)}
     <p>{logLine(l, event, seat)}</p>
   {/each}
@@ -67,6 +88,7 @@
     closeLabel={l.t('sheet-close')}
     {onclose}
     testId="log-drawer"
+    focusHeading
   >
     <section aria-labelledby="{uid}-log" data-testid="event-log">
       <Label as="h3" id="{uid}-log">{l.t('log-heading')}</Label>

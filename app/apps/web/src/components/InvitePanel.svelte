@@ -85,7 +85,7 @@
   <Panel class="code-panel">
     <Label as="h3">{l.t('invite-code-label')}</Label>
     <p class="code" data-testid="invite-code">{groupCode(room)}</p>
-    <div class="qr-frame"><QrCode {link} /></div>
+    <div class="qr-frame"><QrCode {link} label={l.t('invite-qr')} /></div>
     <div class="buttons">
       <Button size="small" data-testid="copy-code" onclick={() => copy(room)}
         >{l.t('invite-copy-code')}</Button

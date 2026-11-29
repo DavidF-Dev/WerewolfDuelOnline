@@ -11,7 +11,7 @@
   import { display } from '../settings/display.svelte.js';
   import { artSymbol, type CardArtId } from '../themes/resolve.js';
   import AbilityPillIcon from './AbilityPillIcon.svelte';
-  import { fitCardName } from './fit-text.js';
+  import { fitCardName, fitCardText } from './fit-text.js';
 
   interface Props {
     /** The name printed on the card. */
@@ -85,7 +85,9 @@
       {/each}
     </span>
   {/if}
-  {#if size !== 'target'}
+  {#if size === 'medium'}
+    <span class="text" data-part="text" use:fitCardText><RichText parts={text} /></span>
+  {:else if size === 'large'}
     <span class="text" data-part="text"><RichText parts={text} /></span>
   {/if}
 </span>
@@ -113,6 +115,19 @@
     opacity: var(--card-content-opacity, 1);
   }
 
+  /* Spacing in em on each part, so a part shrunk to fit spaces its letters in proportion. */
+  .face :global(*) {
+    letter-spacing: var(--letter-spacing);
+    word-spacing: var(--word-spacing);
+  }
+
+  /* A large card grows taller than its size rather than clip its text, as under wider spacing. */
+  .face.large {
+    inset: auto;
+    min-height: var(--card-large-height);
+    position: relative;
+  }
+
   .face.human {
     --edge: var(--human);
     --art-fill: color-mix(in srgb, var(--edge) 10%, var(--surface));
@@ -128,7 +143,7 @@
     --hatch-b: color-mix(in srgb, var(--edge) 32%, var(--surface));
   }
 
-  /* Sizes: large 120 × 176, medium 98 × 146 and target 58 × 84 px at 100 % text. */
+  /* Sizes: large 120 × 176 (at least), medium 98 × 146 and target 58 × 84 px at 100 % text. */
   .large {
     --top-pad: 0.25rem 0.3125rem 0.1875rem;
     --top-gap: 0.1875rem;

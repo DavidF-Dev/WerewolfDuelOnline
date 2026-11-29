@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import {
     validatePlan,
     type Character,
@@ -12,6 +13,7 @@
   import Button from '../components/Button.svelte';
   import ConfirmDialog from '../components/ConfirmDialog.svelte';
   import RichText from '../kit/RichText.svelte';
+  import { focusByApp } from '../kit/roving.js';
   import { characterName, planSummaryParts, planText } from '../text.js';
   import HandFan from './HandFan.svelte';
   import TargetGrid from './TargetGrid.svelte';
@@ -72,6 +74,7 @@
   // Whether the Fool in `selected` was chosen by the app rather than the player.
   let foolByApp = $state(false);
   let confirming = $state(false);
+  let builder = $state<HTMLElement>();
   // One plan per offer: sealing stays inert until a new legal list or a reported problem.
   let sentFor = $state.raw<{ legal: Command[]; errorCount: number } | null>(null);
   const sent = $derived(sentFor?.legal === legal && sentFor.errorCount === errorCount);
@@ -145,6 +148,17 @@
     chosen = next;
     foolByApp = !keepFool && next !== null && onlyFool(next);
     selected = keepFool || foolByApp ? ['fool'] : [];
+    // A tap or click leaves the view where it is; a key press scrolls the targets into view.
+    const byKey = document.activeElement?.matches(':focus-visible') ?? false;
+    if (next !== null) void tick().then(() => focusFirstTarget(!byKey));
+  }
+
+  /** Moves focus on to the first target that can be chosen, the plan's next step. */
+  function focusFirstTarget(preventScroll: boolean): void {
+    const first = builder?.querySelector<HTMLElement>(
+      '[data-testid="plan-targets"] .hit:not([aria-disabled="true"])',
+    );
+    if (first) focusByApp(first, { preventScroll });
   }
 
   function toggle(card: Card): void {
@@ -185,8 +199,7 @@
 {#snippet sealButton()}
   <Button
     variant="primary"
-    disabled={match === undefined}
-    aria-disabled={sent}
+    aria-disabled={match === undefined || sent}
     aria-describedby={match === undefined ? `${uid}-seal-note` : undefined}
     aria-haspopup={settings.confirmPlan ? 'dialog' : undefined}
     data-testid="seal-plan"
@@ -199,23 +212,30 @@
   {/if}
 {/snippet}
 
-<section aria-label={l.t('plan-heading')} class="plan" data-testid="plan-builder">
-  <TargetGrid
-    localiser={l}
-    {hand}
-    shown={targetShown}
-    onselect={active === null ? undefined : toggle}
-    compact={allow !== null}
-  />
+<!-- Focus goes hand, targets, then Seal plan, though the targets are drawn above the hand. -->
+<section
+  aria-label={l.t('plan-heading')}
+  class="plan"
+  data-testid="plan-builder"
+  bind:this={builder}
+>
   <HandFan
     localiser={l}
     {hand}
     chosen={active}
     onchoose={handInert ? undefined : choose}
-    description={handInert ? allowReason : undefined}
+    inertReason={handInert ? allowReason : undefined}
     {offered}
     reason={allow === null ? l.t('plan-character-not-offered') : allowReason}
     testId="plan-characters"
+  />
+  <TargetGrid
+    localiser={l}
+    {hand}
+    shown={targetShown}
+    onselect={toggle}
+    inertReason={active === null ? l.t('plan-choose-character-first') : undefined}
+    compact={allow !== null}
   />
   {#if !instructed}
     <p class="summary" aria-live="polite">{@render summary()}</p>
@@ -243,6 +263,10 @@
     flex: 1 0 auto;
     flex-direction: column;
     gap: 6px;
+  }
+
+  .plan > :global(.target-grid) {
+    order: -1;
   }
 
   p {

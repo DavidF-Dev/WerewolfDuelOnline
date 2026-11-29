@@ -17,6 +17,9 @@ status-rejected = Beitritt zum Raum nicht möglich
 -publisher = Whales Entertainment
 app-title =
     { -game-name } Online
+game-name = { -game-name }
+publisher-name = { -publisher }
+page-title = { $title } · { app-title }
 
 ## Home
 home-create-online = Neues Spiel
@@ -61,7 +64,7 @@ home-settings = Einstellungen
 install-card-heading = App installieren
 install-card-text = Installiere sie, dann öffnet sie sich wie jede andere App in einem eigenen Fenster.
 install-card-text-ios = Füge sie zum Home-Bildschirm hinzu, dann öffnet sie sich wie jede andere App, und deine gespeicherten Spiele sind sicher.
-install-card-dismiss = Ausblenden
+install-card-dismiss = Installationshinweis ausblenden
 install-button = Installieren
 install-ios-steps = Tippe auf „Teilen“ und dann auf „Zum Home-Bildschirm“.
 update-region = App-Updates
@@ -176,6 +179,7 @@ tutorial-finish = Fertig
 tutorial-leave = Tutorial beenden
 tutorial-starting = Tutorial wird vorbereitet …
 tutorial-failed = Das Tutorial konnte nicht starten. Geh zurück und versuch es noch einmal.
+screen-load-failed = Diese Seite konnte nicht geladen werden. Prüfe deine Verbindung und lade dann neu.
 # The coach's text for each step: at most three lines at 360 px and 100 % text. Marker words and
 # characters are arguments, as in the rules pages.
 tutorial-goal-title = Dein Ziel
@@ -203,7 +207,7 @@ tutorial-done-again = Tutorial noch einmal spielen
 home-newcomer-heading = Neu bei { -game-name }?
 home-newcomer-text = Lerne das Spiel in einer angeleiteten Runde.
 home-newcomer-learn = Spielen lernen
-home-newcomer-dismiss = Ausblenden
+home-newcomer-dismiss = Tutorial-Hinweis ausblenden
 
 ## Settings
 settings-heading = Einstellungen
@@ -351,6 +355,8 @@ rejected-pin-locked = Für diesen Platz wurden zu oft falsche PINs eingegeben. V
 table-heading = Tisch
 table-round = Runde { $round }
 table-round-showdown = Runde { $round } · Auflösung
+table-title-your-move = Runde { $round } · Du bist dran
+table-title-waiting = Runde { $round } · Warten
 table-status = Status: { $status }
 opponent-heading = Gegenüber: { $name }
 opponent-connected = Verbunden
@@ -394,6 +400,7 @@ rematch = Revanche
 rematch-waiting = Du hast um eine Revanche gebeten. Warte auf dein Gegenüber.
 rematch-opponent-ready = Dein Gegenüber möchte eine Revanche.
 rematch-started = Revanche gestartet: Spiel { $number } in diesem Raum.
+table-game-started = Spiel gestartet. Du bist { $seat }, Runde { $round }. { $instruction }
 round-summary = Runde { $round } im Überblick
 round-summary-set-aside = Beiseitegelegt: { CHARACTER($character) }
 round-summary-badge = { $who ->
@@ -408,8 +415,6 @@ count-fang = Reißzähne: { $n }
 count-hourglass = Sanduhren: { $n }
 count-placed = Gesetzte Sanduhren: { $n }
 count-hand = Karten auf der Hand: { $n }
-holds-potion = Hat den Trank
-holds-badge = Hat das Abzeichen
 plan-status-none = Plan: noch nicht versiegelt
 plan-status-hidden = Plan: versiegelt, mit { $count ->
         [one] 1 Zielkarte
@@ -487,6 +492,7 @@ plan-seal-incomplete = Der Plan ist noch nicht vollständig.
 plan-character-not-offered = Dieser Charakter kann in dieser Runde nicht gespielt werden.
 target-not-allowed = Der gewählte Charakter kann diese Karte nicht als Ziel wählen.
 target-limit = Entferne zuerst ein Ziel: Mehr Ziele nimmt dieser Plan nicht.
+plan-choose-character-first = Wähle zuerst einen Charakter.
 plan-summary-short = { CHARACTER($character) } → { $targets }
 plan-summary-short-none = { CHARACTER($character) } → keine Ziele
 # The Fool as the summary lists its targets: bare names, without an article.
@@ -529,9 +535,14 @@ plan-panels-heading = Pläne
 ## Player sides in the reveal and showdown
 side-you = Du
 side-opponent = Dein Gegenüber
+side-group-you = Deine Seite
+side-group-opponent = Seite deines Gegenübers
+side-face-down = Charakter verdeckt
 side-initiative = Initiative { $initiative }
 side-initiative-changed = Initiative { $printed } → { $effective }
 side-initiative-hidden = Initiative ?
+side-initiative-unknown = Initiative unbekannt
+side-initiative-changed-spoken = Initiative { $effective } (aufgedruckt { $printed })
 side-target = → { $target }
 side-more-targets = +{ $n }
 side-pill = +{ $n }
@@ -590,6 +601,10 @@ describe-opponent-plan-hidden = Dein Gegenüber hat einen Plan mit { $count ->
         [one] 1 Zielkarte
        *[other] { $count } Zielkarten
     } versiegelt.
+describe-my-badge = Du hast das Abzeichen.
+describe-my-potion = Du hast den Trank.
+describe-opponent-badge = Dein Gegenüber hat das Abzeichen.
+describe-opponent-potion = Dein Gegenüber hat den Trank.
 describe-potion-target = Ziel des Tranks: { CHARACTER($card, article: "def") }.
 describe-order = { $first ->
         [you] { GENDER($firstCharacter) ->
@@ -671,6 +686,7 @@ invite-heading = Lade dein Gegenüber ein
 invite-code-label = Beitrittscode
 invite-instructions-resumed = Teile den Code oder den Link mit deinem Gegenüber. Das Spiel ist pausiert: Es geht weiter, sobald dein Gegenüber beitritt und ihr beide „Fortsetzen“ wählt.
 invite-link = Einladungslink: { $link }
+invite-qr = QR-Code des Einladungslinks
 invite-copy-code = Code kopieren
 invite-share = Link teilen
 invite-waiting = Warte auf dein Gegenüber …
@@ -716,6 +732,7 @@ continue-instructions = Öffne auf dem anderen Gerät den Rückkehr-Link, oder w
 continue-code = Beitrittscode: { $code }
 continue-seat = Dein Platz: { $seat }
 continue-link = Rückkehr-Link: { $link }
+continue-qr = QR-Code des Rückkehr-Links
 continue-copy-link = Rückkehr-Link kopieren
 continue-show-pin = PIN zeigen
 continue-hide-pin = PIN verbergen
@@ -814,6 +831,7 @@ replay-menu = Menü der Wiederholung
 replay-missing = Dieses Spiel ist nicht auf diesem Gerät.
 replay-unplayable = Dieses Spiel wurde nach älteren Regeln gespielt und lässt sich nicht als Wiederholung abspielen.
 replay-position = Schritt { $step } von { $total }, Runde { $round }
+replay-step-events = . { $events }
 replay-controls = Steuerung der Wiederholung
 replay-previous-step = Vorheriger Schritt
 replay-next-step = Nächster Schritt

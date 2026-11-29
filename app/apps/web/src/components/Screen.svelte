@@ -5,11 +5,14 @@
   import { goBack } from '../router.js';
   import { frame } from '../frame.svelte.js';
   import AppBar from './AppBar.svelte';
+  import { titleScreen } from '../settings/language.svelte.js';
 
   interface Props {
     title: string;
     /** Draws the title as the app's name, in the display face. */
     brand?: boolean;
+    /** The screen's part of the page title, when it says more than `title`; a brand title has none. */
+    pageTitle?: string;
     testId: string;
     /** The accessible name of the back button; without it there is none. */
     back?: string;
@@ -40,6 +43,7 @@
   let {
     title,
     brand = false,
+    pageTitle,
     testId,
     back,
     onback = goBack,
@@ -55,6 +59,8 @@
   }: Props = $props();
   const uid = $props.id();
   const shared = appBanner();
+
+  $effect(() => titleScreen(brand ? null : (pageTitle ?? title)));
 
   let topPart = $state<HTMLElement>();
   let footerPart = $state<HTMLElement>();

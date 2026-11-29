@@ -5,6 +5,11 @@
  */
 export function showScreenTop(): void {
   window.scrollTo(0, 0);
+  focusScreenHeading();
+}
+
+/** Moves focus to the screen's heading, unless focus is on something still shown. */
+export function focusScreenHeading(): void {
   const active = document.activeElement;
   if (active !== null && active !== document.body && active.isConnected) return;
   const heading = document.querySelector<HTMLElement>('h1');

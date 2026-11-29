@@ -20,12 +20,12 @@
   <Button size="small" onclick={() => void reloadApp()}>{l.t('update-reload')}</Button>
 {/snippet}
 
-<!-- The region and its status stay in the page so that the status is announced when it appears. -->
+<!-- The status stays in the page so that it is announced when it appears; the banner is a region only then. -->
 <Banner
   icon="update"
   actions={$updateWaiting ? actions : undefined}
   class={{ 'visually-hidden': !$updateWaiting }}
-  aria-label={l.t('update-region')}
+  aria-label={$updateWaiting ? l.t('update-region') : undefined}
   data-testid="update-banner"
 >
   <p role={live ? 'status' : undefined}>{$updateWaiting ? l.t('update-available') : ''}</p>

@@ -203,15 +203,15 @@ test('plays the tutorial from How to play to the end', async ({ page }) => {
   // 1: nothing to choose yet; the coach's Next stands in for Seal plan.
   await expectStep(page, 1);
   await expectRinged(page, ['opponent-markers', 'my-markers']);
-  // The hand is shown as it is, neither crossed out nor choosable, and the targets are not faded.
+  // The hand is shown as it is, not crossed out but inert, saying why, and the targets are not faded.
   for (const c of HAND) {
     const card = page.getByTestId(`plan-character-${c}`);
-    await enabled(card);
+    await disabled(card);
     await expect(card).not.toHaveAttribute('aria-pressed');
     await expect(card).toHaveAccessibleDescription(STEPS[0].text);
   }
   await expect(page.locator('.frame.crossed, .frame.faded')).toHaveCount(0);
-  await page.getByTestId('plan-character-knight').click();
+  await page.getByTestId('plan-character-knight').click({ force: true });
   await expect(page.locator('.frame.selected')).toHaveCount(0);
   await expect(page.getByTestId('seal-plan')).toHaveCount(0);
   await expect(page.getByTestId('phase-hint')).toHaveCount(0);

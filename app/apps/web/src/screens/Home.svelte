@@ -16,6 +16,7 @@
   import IconButton from '../kit/IconButton.svelte';
   import ListRow from '../kit/ListRow.svelte';
   import MenuButton from '../kit/MenuButton.svelte';
+  import NamedText from '../kit/NamedText.svelte';
   import Panel from '../kit/Panel.svelte';
 
   interface Props {
@@ -241,8 +242,10 @@
   {#snippet pageFooter()}
     <footer data-testid="footer">
       <p>{l.t('footer-made-by')}</p>
-      <p data-testid="unofficial-notice">{l.t('footer-unofficial')}</p>
-      <p>{l.t('footer-not-affiliated')}</p>
+      <p data-testid="unofficial-notice">
+        <NamedText localiser={l} text={l.t('footer-unofficial')} />
+      </p>
+      <p><NamedText localiser={l} text={l.t('footer-not-affiliated')} /></p>
       <p>
         <a
           href={PHYSICAL_GAME_URL}
@@ -295,5 +298,12 @@
 
   footer p {
     margin: 0;
+  }
+
+  /* Taller for a fingertip, though its line keeps the footer's height. */
+  footer a {
+    display: inline-block;
+    margin-block: -4px;
+    padding-block: 4px;
   }
 </style>

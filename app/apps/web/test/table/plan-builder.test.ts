@@ -48,7 +48,7 @@ describe('the plan builder', () => {
       const { onCommand } = setUp([character, 'knight']);
       await choose(character);
       expect(fool().getAttribute('aria-pressed')).toBe('true');
-      expect(seal().disabled).toBe(false);
+      expect(seal().getAttribute('aria-disabled')).toBe('false');
       await userEvent.click(seal());
       expect(onCommand).toHaveBeenCalledExactlyOnceWith({
         submit_plan: { character, targets: ['fool'] },
@@ -62,7 +62,7 @@ describe('the plan builder', () => {
     expect(fool().getAttribute('aria-pressed')).toBe('true');
     await choose('knight');
     expect(fool().getAttribute('aria-pressed')).toBe('false');
-    expect(seal().disabled).toBe(true);
+    expect(seal().getAttribute('aria-disabled')).toBe('true');
   });
 
   it('a Fool the player chose survives switching characters', async () => {

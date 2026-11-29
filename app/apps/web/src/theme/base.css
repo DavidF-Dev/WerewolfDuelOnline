@@ -182,6 +182,13 @@ select {
   outline: none;
 }
 
+/* So keyboard focus on them is shown by an underline rather than a control's ring. */
+:is(h1, h2, h3, h4, h5, h6, p)[tabindex='-1']:focus-visible {
+  text-decoration: underline 2px var(--focus);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.2em;
+}
+
 [aria-pressed='true'] {
   font-weight: bold;
   outline: 2px dashed;
@@ -211,7 +218,7 @@ li + li {
 .kit-button {
   align-items: center;
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: 10px;
   color: var(--ink);
   cursor: pointer;

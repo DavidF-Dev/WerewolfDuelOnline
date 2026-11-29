@@ -12,7 +12,7 @@ import Replay from '../../src/screens/Replay.svelte';
 import Stats from '../../src/screens/Stats.svelte';
 import { routeFor } from '../../src/router.js';
 import { openDeviceStore, type DeviceStore, type HistoryRecord } from '../../src/storage/db.js';
-import { characterName } from '../../src/text.js';
+import { characterName, logLine } from '../../src/text.js';
 import { finishedGame, recordFrom } from './records.js';
 
 const localiser = createLocaliser('en');
@@ -58,6 +58,24 @@ describe('routes', () => {
 });
 
 describe('Replay', () => {
+  it('a replay step announces its position and its events', async () => {
+    await open();
+    const steps = replayTimeline(record.replay, { seat: 'p0' });
+    const status = screen.getByTestId('replay-announcement');
+    expect(status.getAttribute('role')).toBe('status');
+    expect(screen.getByTestId('replay-position').getAttribute('role')).toBeNull();
+    let checked = 0;
+    for (let i = 1; i < steps.length; i++) {
+      await fireEvent.keyDown(document.body, { key: 'ArrowRight' });
+      const lines = steps[i]!.events.map((event) => logLine(localiser, event, 'p0'));
+      expect(status.textContent?.trim(), `step ${i + 1}`).toBe(
+        lines.length === 0 ? position() : `${position()}. ${lines.join(' ')}`,
+      );
+      if (lines.length > 0) checked += 1;
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
   it('replay my view hides the opponent hand until revealed', async () => {
     await open();
     const total = replayTimeline(record.replay, { seat: 'p0' }).length;
@@ -178,6 +196,23 @@ describe('Replay', () => {
     expect(log).not.toMatch(/resolves/);
   });
 
+  it('replay cards are focusable images', async () => {
+    await open();
+    const user = userEvent.setup();
+    const total = replayTimeline(record.replay, { seat: 'p0' }).length;
+    const hand = within(screen.getByTestId('replay-hand-p0'));
+    expect(hand.queryAllByRole('button')).toEqual([]);
+    const cards = hand.getAllByRole('img', { name: /^[0-9], / });
+    expect(cards.length).toBeGreaterThan(0);
+    for (const card of cards) expect(card.tabIndex).toBe(0);
+    for (let i = 1; i < total && screen.queryByTestId('showdown') === null; i++) {
+      await user.click(screen.getByRole('button', { name: 'Next step' }));
+    }
+    const panels = within(screen.getByTestId('plan-panels'));
+    expect(panels.queryAllByRole('button')).toEqual([]);
+    expect(panels.getAllByRole('img', { name: /^[0-9], / })).toHaveLength(2);
+  });
+
   it('the bar menu shows the unofficial notice, and arrow keys wait while it is open', async () => {
     await open();
     const user = userEvent.setup();
@@ -192,6 +227,15 @@ describe('Replay', () => {
     expect(screen.queryByTestId('replay-menu')).toBeNull();
     await fireEvent.keyDown(document.body, { key: 'ArrowRight' });
     expect(position()).toMatch(/^Step 2 of /);
+  });
+
+  it('the replay menu opens with focus on its heading, as it holds only text', async () => {
+    await open();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Replay menu' }));
+    const menu = screen.getByTestId('replay-menu');
+    expect(document.activeElement).toBe(
+      within(menu).getByRole('heading', { level: 2, name: 'Replay menu' }),
+    );
   });
 
   it('says so when the game is not on this device', async () => {

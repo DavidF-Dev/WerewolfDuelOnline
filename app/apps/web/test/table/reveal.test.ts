@@ -108,7 +108,7 @@ describe('RevealPanel', () => {
     const plan = game.view({ seat }).players[seat === 'p0' ? 0 : 1].plan;
     if (typeof plan !== 'object' || !('revealed' in plan)) throw new Error('no plan');
     const mine = within(versus).getByTestId('reveal-side-you');
-    const card = within(mine).getByRole('button', { name: new RegExp(myCharacter(game, seat)) });
+    const card = within(mine).getByRole('img', { name: new RegExp(myCharacter(game, seat)) });
     expect(sizeOf(card.closest('.card')!), 'a target-size card').toBe('target');
     expect(mine.querySelector('[data-part="side-who"]')?.textContent?.trim()).toBe('You');
     expect(mine.querySelectorAll('[data-part="side-target"]')).toHaveLength(

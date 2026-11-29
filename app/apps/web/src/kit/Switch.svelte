@@ -56,12 +56,14 @@
 
   .track {
     background: var(--line);
+    border: 1px solid var(--control-line);
     border-radius: 11px;
     flex: none;
     height: 22px;
     position: relative;
     transition:
       background-color var(--motion-fast) ease-out,
+      border-color var(--motion-fast) ease-out,
       box-shadow var(--motion-fast) ease-out;
     width: 38px;
   }
@@ -78,18 +80,25 @@
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 25%, transparent);
     content: '';
     height: 16px;
-    left: 3px;
+    left: 2px;
     position: absolute;
-    top: 3px;
+    top: 2px;
     transition: left var(--motion-fast) ease-out;
     width: 16px;
   }
 
+  /* High contrast fills the track with the ink, so the knob takes the page's colour. */
+  :global(:root[data-contrast='high']) .track::after {
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--control-line);
+  }
+
   .track.on {
     background: var(--accent);
+    border-color: var(--accent);
   }
 
   .track.on::after {
-    left: 19px;
+    left: 18px;
   }
 </style>

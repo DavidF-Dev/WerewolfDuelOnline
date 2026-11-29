@@ -2,6 +2,7 @@
   import type { Character } from '@wwd/engine';
   import type { Localiser } from '@wwd/client-core';
   import CharacterCard from '../components/CharacterCard.svelte';
+  import { roving } from '../kit/roving.js';
 
   interface Props {
     localiser: Localiser;
@@ -14,8 +15,8 @@
     offered?: readonly Character[];
     /** The reason shown for a card that can't be chosen. */
     reason?: string;
-    /** Shows the cards as they are, but inert, with this as their description, in place of choosing. */
-    description?: string;
+    /** Shows the cards as they are, but inert, with this as their reason, in place of choosing. */
+    inertReason?: string;
     testId: string;
   }
 
@@ -26,11 +27,11 @@
     onchoose,
     offered = hand,
     reason,
-    description,
+    inertReason,
     testId,
   }: Props = $props();
   // Inert cards keep their choosing test ids, so the same card can be found either way.
-  const named = $derived(onchoose !== undefined || description !== undefined);
+  const named = $derived(onchoose !== undefined || inertReason !== undefined);
   const uid = $props.id();
 </script>
 
@@ -39,7 +40,12 @@
   {#if hand.length === 0}
     <p class="empty">{l.t('my-hand-empty')}</p>
   {:else}
-    <ul class="fan" data-testid={testId}>
+    <ul
+      class="fan"
+      aria-labelledby="{uid}-heading"
+      data-testid={testId}
+      {@attach (list) => roving(list, { items: '.hit' })}
+    >
       {#each hand as c (c)}
         {@const choosable = offered.includes(c)}
         <li data-testid={named ? undefined : `card-${c}`}>
@@ -49,11 +55,11 @@
             size="medium"
             state={chosen === c
               ? 'selected'
-              : choosable || description !== undefined
+              : choosable || inertReason !== undefined
                 ? 'normal'
                 : 'disabled'}
-            reason={choosable ? undefined : reason}
-            {description}
+            reason={inertReason ?? (choosable ? undefined : reason)}
+            mode={onchoose === undefined && inertReason !== undefined ? 'inert' : undefined}
             testId={named ? `plan-character-${c}` : undefined}
             onselect={onchoose === undefined ? undefined : () => onchoose(c)}
           />

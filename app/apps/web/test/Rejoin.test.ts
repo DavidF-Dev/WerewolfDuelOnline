@@ -59,6 +59,24 @@ describe('Rejoin', () => {
     expect(loadOnlineSession(DEFAULT_SERVER, 'K7Q2MX')?.seatToken).toBe(TOKEN);
   });
 
+  it('the PIN error is linked to its field, and the seat error to its group', async () => {
+    render(Rejoin, { props: { localiser, code: 'K7Q2MX' } });
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText('PIN'), '12');
+    await user.click(screen.getByRole('button', { name: 'Rejoin' }));
+    const described = (element: HTMLElement): string[] =>
+      (element.getAttribute('aria-describedby') ?? '')
+        .split(' ')
+        .map((id) => document.getElementById(id)?.textContent ?? '');
+    const pin = screen.getByLabelText('PIN');
+    expect(pin.getAttribute('aria-invalid')).toBe('true');
+    expect(described(pin)).toContain(localiser.t('rejoin-pin-invalid'));
+    expect(described(pin)).toContain(localiser.t('rejoin-pin-hint'));
+    const seats = screen.getByRole('radiogroup', { name: localiser.t('rejoin-seat-legend') });
+    expect(described(seats)).toEqual([localiser.t('rejoin-seat-missing')]);
+    expect(FakeWebSocket.instances).toHaveLength(0);
+  });
+
   it('says a PIN was wrong and lets the player try again', async () => {
     render(Rejoin, { props: { localiser, code: 'K7Q2MX', seat: 'p0' } });
     const user = userEvent.setup();

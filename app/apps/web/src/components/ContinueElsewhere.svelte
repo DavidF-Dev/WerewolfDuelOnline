@@ -40,7 +40,7 @@
   <Button data-testid="copy-rejoin-link" onclick={copy}>{l.t('continue-copy-link')}</Button>
   <p role="status">{feedback}</p>
   <p>{l.t('continue-qr-hint')}</p>
-  <QrCode {link} testId="rejoin-qr" />
+  <QrCode {link} label={l.t('continue-qr')} testId="rejoin-qr" />
   {#if pin !== null}
     <Button
       data-testid="toggle-pin"

@@ -30,6 +30,14 @@ function orderSentence(l: Localiser, view: View, seat: Seat): string | null {
   });
 }
 
+/** A sentence each for the Potion and the Badge, when the player holds them. */
+function holdings(l: Localiser, who: 'my' | 'opponent', potion: boolean, badge: boolean): string[] {
+  return [
+    ...(potion ? [l.t(`describe-${who}-potion`)] : []),
+    ...(badge ? [l.t(`describe-${who}-badge`)] : []),
+  ];
+}
+
 function turnSentence(l: Localiser, view: View, seat: Seat): string {
   const seats = view.pending.seats;
   const mine = seats.includes(seat);
@@ -52,11 +60,11 @@ export function describe(view: View, seat: Seat, l: Localiser): string {
     hand.length === 0
       ? l.t('describe-hand-empty')
       : plainText(l.cardsMessage('describe-hand', hand)),
-    l.t('describe-my-markers', { markers: listText(l, markerLines(l, me, view.badge === seat)) }),
+    l.t('describe-my-markers', { markers: listText(l, markerLines(l, me)) }),
+    ...holdings(l, 'my', me.potion, view.badge === seat),
     planSentence(l, 'my', me.plan),
-    l.t('describe-opponent-markers', {
-      markers: listText(l, markerLines(l, opponent, view.badge === opponentSeat)),
-    }),
+    l.t('describe-opponent-markers', { markers: listText(l, markerLines(l, opponent)) }),
+    ...holdings(l, 'opponent', opponent.potion, view.badge === opponentSeat),
     l.t('describe-opponent-hand', { n: opponent.hand_size }),
     planSentence(l, 'opponent', opponent.plan),
   ];

@@ -8,10 +8,13 @@
     /** Asks the owner to close the sheet, which it does by no longer showing it. */
     onclose: () => void;
     testId?: string;
+    /** Opens with focus on the heading rather than the first control, as a sheet to read does. */
+    focusHeading?: boolean;
     children: Snippet;
   }
 
-  let { title, closeLabel, onclose, testId, children }: Props = $props();
+  let { title, closeLabel, onclose, testId, focusHeading = false, children }: Props = $props();
+  let heading: HTMLElement | undefined;
   const uid = $props.id();
   let dialog: HTMLDialogElement | undefined;
   let closing = false;
@@ -20,9 +23,11 @@
   onMount(() => {
     const opener = document.activeElement;
     dialog?.showModal();
-    const first = dialog?.querySelector<HTMLElement>(
-      '[data-part="sheet-body"] :is(button, a[href], input, select, textarea):not(:disabled)',
-    );
+    const first = focusHeading
+      ? heading
+      : dialog?.querySelector<HTMLElement>(
+          '[data-part="sheet-body"] :is(button, a[href], input, select, textarea):not(:disabled)',
+        );
     (first ?? dialog?.querySelector<HTMLElement>('.close'))?.focus();
     return () => {
       closing = true;
@@ -51,7 +56,7 @@
   onclose={closed}
 >
   <div class="head">
-    <h2 id="{uid}-title">{title}</h2>
+    <h2 id="{uid}-title" tabindex="-1" bind:this={heading}>{title}</h2>
     <IconButton class="close" icon="close" label={closeLabel} onclick={onclose} />
   </div>
   <div class="body" data-part="sheet-body">{@render children()}</div>

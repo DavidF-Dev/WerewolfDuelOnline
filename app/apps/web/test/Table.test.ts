@@ -2,9 +2,10 @@ import { render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { Command, Game, Seat } from '@wwd/engine';
-import { createLocaliser, type GameClientState } from '@wwd/client-core';
+import { createLocaliser, loadLocale, type GameClientState } from '@wwd/client-core';
 import Table from '../src/screens/Table.svelte';
-import { newGame, stateFor } from './games.js';
+import { useLocaliser } from '../src/settings/language.svelte.js';
+import { newGame, playUntil, stateFor } from './games.js';
 
 const localiser = createLocaliser('en');
 const characterName = (c: string): string => localiser.t(`character-${c.replaceAll('_', '-')}`);
@@ -97,8 +98,69 @@ describe('Table keeps focus on the action', () => {
   it('entering the plan focuses no card and opens no large card', () => {
     renderTable(stateFor(newGame(12), 'p1'));
     expect(screen.getByTestId('plan-builder')).toBeTruthy();
-    expect(document.activeElement, 'the route gives the heading focus').toBe(document.body);
+    expect(document.activeElement, 'the game opens on the heading').toBe(
+      screen.getByRole('heading', { level: 1 }),
+    );
     expect(document.querySelector('[data-part="popover"]')).toBeNull();
+  });
+
+  it('a new plan phase focuses the first hand card that can be chosen, and opens no large card', async () => {
+    const { game, seat } = atHourglassChoice();
+    const { rerender } = renderTable(stateFor(game, seat));
+    playUntil(game, () => game.view('omniscient').round === 2);
+    await rerender({ state: stateFor(game, seat) });
+    const hand = screen.getByTestId('plan-characters');
+    const first = hand.querySelector('.hit:not([aria-disabled="true"])');
+    expect(first).not.toBeNull();
+    expect(document.activeElement).toBe(first);
+    expect(document.querySelector('[data-part="popover"]')).toBeNull();
+  });
+
+  it('choosing a character focuses the first target it can take', async () => {
+    renderTable(stateFor(newGame(12), 'p1'));
+    const card = screen.getByTestId('plan-characters').querySelector<HTMLElement>('.hit')!;
+    await userEvent.click(card);
+    const first = screen
+      .getByTestId('plan-targets')
+      .querySelector('.hit:not([aria-disabled="true"])');
+    expect(first).not.toBeNull();
+    expect(document.activeElement).toBe(first);
+  });
+
+  it('the hand and the targets are one Tab stop each, the hand first', () => {
+    renderTable(stateFor(newGame(12), 'p1'));
+    const stops = (testId: string): number =>
+      Array.from(screen.getByTestId(testId).querySelectorAll<HTMLElement>('.hit')).filter(
+        (hit) => hit.tabIndex === 0,
+      ).length;
+    expect(stops('plan-characters')).toBe(1);
+    expect(stops('plan-targets')).toBe(1);
+    const hand = screen.getByTestId('plan-characters');
+    const targets = screen.getByTestId('plan-targets');
+    expect(hand.compareDocumentPosition(targets) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('titles the page with the round and whose move it is', async () => {
+    const game = newGame(12);
+    const { rerender } = renderTable(stateFor(game, 'p1'));
+    expect(document.title).toBe('Round 1 · Your move · Werewolf: Duel! Online');
+    const plan = game.legalActions('p1')[0]!;
+    game.apply('p1', plan);
+    await rerender({ state: stateFor(game, 'p1') });
+    expect(document.title).toBe('Round 1 · Waiting · Werewolf: Duel! Online');
+  });
+
+  it('titles the page again in a new language', async () => {
+    await loadLocale('de');
+    const de = createLocaliser('de');
+    const { rerender } = renderTable(stateFor(newGame(12), 'p1'));
+    try {
+      useLocaliser(de, document.documentElement);
+      await rerender({ localiser: de });
+      expect(document.title).toBe(`Runde 1 · Du bist dran · ${de.t('app-title')}`);
+    } finally {
+      useLocaliser(localiser, document.documentElement);
+    }
   });
 
   it('a sheet opened after a dialog missed a phase change gives focus back to its button', async () => {

@@ -19,14 +19,11 @@
 
   let { localiser: l, name, view, seat, markers, animate = false, hasBadge }: Props = $props();
   const player = $derived(view.players[seat === 'p0' ? 0 : 1]);
+  const uid = $props.id();
 </script>
 
-<section
-  class="mine"
-  aria-label={l.t('my-area-heading', { name })}
-  data-testid="my-area"
-  data-part="my-strip"
->
+<section class="mine" aria-labelledby="{uid}-heading" data-testid="my-area" data-part="my-strip">
+  <h2 id="{uid}-heading" class="visually-hidden">{l.t('my-area-heading', { name })}</h2>
   <MarkerList
     localiser={l}
     markers={markers ?? player}
@@ -35,7 +32,8 @@
     testId="my"
     spread
   />
-  <span class="you">{l.t('table-you')}</span>
+  <!-- The heading already says it. -->
+  <span class="you" aria-hidden="true">{l.t('table-you')}</span>
 </section>
 
 <style>

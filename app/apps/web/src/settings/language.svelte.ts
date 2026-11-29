@@ -56,11 +56,26 @@ let active = $state.raw(localiserFor('en')!);
 /** The localiser every screen formats its text with; reading it in a component follows changes. */
 export const activeLocaliser = (): Localiser => active;
 
+/** The shown screen's part of the page title; null for the app's name alone. */
+let screenTitle: string | null = null;
+
+function showPageTitle(): void {
+  if (typeof document === 'undefined') return;
+  document.title =
+    screenTitle === null ? active.t('app-title') : active.t('page-title', { title: screenTitle });
+}
+
+/** Titles the page "<title> · <app name>", or with the app's name alone when `title` is null. */
+export function titleScreen(title: string | null): void {
+  screenTitle = title;
+  showPageTitle();
+}
+
 /** Makes `localiser` the active one, with `root`'s language and the page title following it. */
 export function useLocaliser(localiser: Localiser, root: HTMLElement): void {
   active = localiser;
   root.lang = localiser.locale;
-  if (typeof document !== 'undefined') document.title = localiser.t('app-title');
+  showPageTitle();
 }
 
 /** The language asked for last, and its load while its text is not in yet. */

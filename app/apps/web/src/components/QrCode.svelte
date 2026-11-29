@@ -2,12 +2,14 @@
   import { encode } from 'uqr';
 
   interface Props {
-    /** The text to encode; it is also the image's accessible name. */
+    /** The text to encode. */
     link: string;
+    /** The image's accessible name, which says what the code holds rather than spelling it out. */
+    label: string;
     testId?: string;
   }
 
-  let { link, testId = 'invite-qr' }: Props = $props();
+  let { link, label, testId = 'invite-qr' }: Props = $props();
   const uid = $props.id();
   const QUIET_ZONE = 2;
 
@@ -28,7 +30,7 @@
   shape-rendering="crispEdges"
   data-testid={testId}
 >
-  <title id="{uid}-title">{link}</title>
+  <title id="{uid}-title">{label}</title>
   <rect x={-QUIET_ZONE} y={-QUIET_ZONE} width={extent} height={extent} fill="#fff" />
   <path d={path} fill="#000" />
 </svg>

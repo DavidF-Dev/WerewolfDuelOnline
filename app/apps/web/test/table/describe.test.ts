@@ -33,6 +33,18 @@ group('describe table', () => {
     );
   });
 
+  it('the Badge is said in a sentence of its own, not in the marker list', () => {
+    const game = newGame(12);
+    const view = game.view({ seat: SEAT });
+    const text = describe(view, SEAT, localiser);
+    expect(text).not.toMatch(/ and Holds the /);
+    const holder = view.badge === SEAT ? 'You hold the Badge.' : 'Your opponent holds the Badge.';
+    expect(text.split('\n')).toContain(holder);
+    for (const line of text.split('\n').filter((line) => line.includes('markers:'))) {
+      expect(line, 'a list of counts').toMatch(/: \d+\.$/);
+    }
+  });
+
   it('the describe table button reads the same description', async () => {
     const game = newGame(12);
     const state = stateFor(game, SEAT);

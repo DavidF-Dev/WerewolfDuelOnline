@@ -143,6 +143,13 @@ test('guest seals a plan with the keyboard alone', async ({ context }) => {
 test('switching language mid-game re-renders the table and the log', async ({ context }) => {
   const { host } = await openTable(context);
   await expect.poll(async () => (await snapshot(host)).status).toBe('playing');
+  // The start is announced shortly after the table opens.
+  await expect(host.getByTestId('game-announcement')).not.toBeEmpty();
+  // A change of language empties the hidden live regions rather than reword them, so only shown text is compared.
+  await host.addStyleTag({
+    content:
+      '[data-testid="table"] .visually-hidden:is([role="log"], [role="status"]) { display: none !important; }',
+  });
   await host.getByTestId('log-toggle').click();
   const log = host.getByTestId('log-drawer');
   await expect(log.locator('li').first()).toBeVisible();
@@ -164,5 +171,10 @@ test('switching language mid-game re-renders the table and the log', async ({ co
   await host.evaluate(() => window.__wwd!.language('en'));
   await expect(host.locator('html')).toHaveAttribute('lang', 'en-GB');
   expect(await host.getByTestId('table').innerText()).toBe(english);
+  expect(
+    (await host.getByTestId('game-announcement').textContent())?.trim(),
+    'the start is not read again',
+  ).toBe('');
+  expect((await host.getByTestId('announcer').textContent())?.trim(), 'nor is the log').toBe('');
   expect((await snapshot(host)).status).toBe('playing');
 });

@@ -35,8 +35,12 @@
       <circle cx="16" cy="9" r="8" fill="var(--bar-a)" opacity="0.55" />
       <path d="M5 20l2.5-6 1.5 2 1-4 1.5 3 1.5-3 1 4 1.5-2L19 20z" fill="var(--bar-a)" />
     </svg>
-    <span class={['title', { brand }]} data-part="bar-title" use:trimToCaps use:fitText
-      >{title}</span
+    <span
+      class={['title', { brand }]}
+      lang={brand ? 'en' : undefined}
+      data-part="bar-title"
+      use:trimToCaps
+      use:fitText>{title}</span
     >
   </h1>
   {#if right}

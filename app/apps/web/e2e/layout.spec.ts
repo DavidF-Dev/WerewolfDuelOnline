@@ -521,9 +521,10 @@ test('a card drawn smaller shows its enlarged copy at full size beside it on key
     await page.goto('about:blank');
     await openEntry(page, id, scale);
     const holder = page.getByTestId(card);
-    const button = (await holder.evaluate((element) => element.tagName === 'BUTTON'))
+    // A card that can be chosen is a button; one only on show is a focusable image.
+    const button = (await holder.evaluate((element) => element.classList.contains('hit')))
       ? holder
-      : holder.getByRole('button').first();
+      : holder.locator('.hit').first();
     expect(
       await button.evaluate((element) => element.currentCSSZoom),
       `${what} is shrunk`,
@@ -1374,7 +1375,9 @@ for (const lang of LANGUAGES) {
               const list = item.querySelector('[data-part="side-targets"]');
               if (list === null) return [];
               const shown = Array.from(list.children).filter(
-                (child) => getComputedStyle(child).display !== 'none',
+                (child) =>
+                  getComputedStyle(child).display !== 'none' &&
+                  !child.hasAttribute('data-overflow'),
               ) as HTMLElement[];
               const more = list.querySelector<HTMLElement>('[data-part="side-more"]')!;
               return [
@@ -1383,9 +1386,14 @@ for (const lang of LANGUAGES) {
                   rows: new Set(shown.map((child) => Math.round(child.getBoundingClientRect().top)))
                     .size,
                   more: more.hidden ? null : (more.textContent ?? ''),
-                  name: item.querySelector('[role="group"]')?.getAttribute('aria-label') ?? '',
-                  targets: Array.from(list.querySelectorAll('[data-part="side-target"]'), (chip) =>
-                    (chip.textContent ?? '').replace(/^\S+\s*/u, '').trim(),
+                  // The card's description, which names every target, the hidden ones too.
+                  name:
+                    document.getElementById(
+                      item.querySelector('.hit')?.getAttribute('aria-describedby') ?? '',
+                    )?.textContent ?? '',
+                  targets: Array.from(
+                    list.querySelectorAll('[data-part="side-target"] > .visually-hidden'),
+                    (chip) => (chip.textContent ?? '').trim(),
                   ),
                 },
               ];
@@ -1790,3 +1798,170 @@ test.describe("a display name outside the active language's script renders and f
     }
   }
 });
+
+/** Gallery entries that show `small` kit buttons, such as Copy code, Export and Reload. */
+const SMALL_BUTTON_ENTRIES = [
+  'kit',
+  'home-newcomer',
+  'invite-waiting',
+  'history',
+  'settings-scrolled',
+  'update-banner',
+  'connection-banners',
+];
+
+test('small buttons have a 44 px hit area', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'measured at fixed sizes');
+  await page.setViewportSize({ width: 360, height: 640 });
+  let measured = 0;
+  for (const id of SMALL_BUTTON_ENTRIES) {
+    await openEntry(page, id);
+    const buttons = page.locator('.kit-button.small:visible');
+    const count = await buttons.count();
+    for (let i = 0; i < count; i++) {
+      const problems = await buttons.nth(i).evaluate((button) => {
+        button.scrollIntoView({ block: 'center', inline: 'center' });
+        const box = button.getBoundingClientRect();
+        const x = box.left + box.width / 2;
+        const y = box.top + box.height / 2;
+        const name = `${button.textContent?.trim()} (${Math.round(box.height)} px tall)`;
+        // A point a pixel inside each edge of a 44 px square about the button's middle.
+        const reach = Math.max(21, box.height / 2 - 1);
+        const wide = Math.max(21, box.width / 2 - 1);
+        const points = [
+          [x, y - reach],
+          [x, y + reach],
+          [x - wide, y],
+          [x + wide, y],
+        ];
+        return points
+          .filter(([px, py]) => !button.contains(document.elementFromPoint(px!, py!)))
+          .map(([px, py]) => `${name} misses ${Math.round(px! - x)}, ${Math.round(py! - y)}`);
+      });
+      expect(problems, id).toEqual([]);
+      measured++;
+    }
+  }
+  expect(measured, 'small buttons measured').toBeGreaterThan(10);
+});
+
+test('the footer link is at least 24 px tall', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'measured at fixed sizes');
+  await page.setViewportSize({ width: 360, height: 640 });
+  await openEntry(page, 'home');
+  const link = page.getByTestId('physical-game-link');
+  const footer = page.getByTestId('footer');
+  const height = (await footer.boundingBox())!.height;
+  expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(24);
+  // The taller link takes no more room in the footer than its line did.
+  const lineless = await link.evaluate((element) => {
+    element.style.display = 'inline';
+    element.style.padding = '0';
+    element.style.margin = '0';
+    return element.closest('footer')!.getBoundingClientRect().height;
+  });
+  expect(height).toBeCloseTo(lineless, 0);
+});
+
+const CONTROL_LOOKS = [
+  { name: 'light', scheme: 'light', high: false },
+  { name: 'dark', scheme: 'dark', high: false },
+  { name: 'high contrast light', scheme: 'light', high: true },
+  { name: 'high contrast dark', scheme: 'dark', high: true },
+] as const;
+
+for (const look of CONTROL_LOOKS) {
+  test(`control borders reach 3:1 in ${look.name}`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'colours are the same on every device');
+    await page.emulateMedia({ colorScheme: look.scheme });
+    await openEntry(page, 'kit');
+    await page.evaluate(async (high) => {
+      if (high) document.documentElement.setAttribute('data-contrast', 'high');
+      else document.documentElement.removeAttribute('data-contrast');
+      // Lets the colour transitions finish, so the colours read are the theme's.
+      await new Promise((done) => requestAnimationFrame(done));
+      await Promise.all(document.getAnimations().map((animation) => animation.finished));
+    }, look.high);
+    const main = page.locator('main');
+    const controls = {
+      'block button': main.getByRole('button', { name: 'Default block' }),
+      'small button': main.getByRole('button', { name: 'Default', exact: true }),
+      'segmented option': main.locator('input[type="radio"]:not(:checked) + span').first(),
+      'stepper button': main
+        .getByRole('group', { name: 'Hourglasses in range' })
+        .getByRole('button', { name: 'More' }),
+      'switch track': main.locator('[role="switch"][aria-checked="false"] .track').first(),
+    };
+    for (const [what, control] of Object.entries(controls)) {
+      const colours = await control.evaluate((element) => {
+        // The colour of an element's background, composited over those below it.
+        const behind = (from: Element | null): string => {
+          const layers: number[][] = [];
+          for (let at = from; at !== null; at = at.parentElement) {
+            const [r = 0, g = 0, b = 0, a = 1] = (
+              getComputedStyle(at).backgroundColor.match(/[\d.]+/g) ?? []
+            ).map(Number);
+            if (a > 0) layers.push([r, g, b, a]);
+            if (a >= 1) break;
+          }
+          let [r, g, b] = [255, 255, 255];
+          for (const [lr, lg, lb, la] of layers.reverse()) {
+            r = lr! * la! + r * (1 - la!);
+            g = lg! * la! + g * (1 - la!);
+            b = lb! * la! + b * (1 - la!);
+          }
+          return `rgb(${r}, ${g}, ${b})`;
+        };
+        const style = getComputedStyle(element);
+        return {
+          border: style.borderTopColor,
+          width: parseFloat(style.borderTopWidth),
+          inside: behind(element),
+          outside: behind(element.parentElement),
+        };
+      });
+      expect(colours.width, `${what} has a border`).toBeGreaterThan(0);
+      expect(
+        contrast(colours.border, colours.outside),
+        `${what} against its surroundings`,
+      ).toBeGreaterThanOrEqual(3);
+      // A fill that stands out from its surroundings is the boundary itself, as in high contrast.
+      expect(
+        Math.max(
+          contrast(colours.border, colours.inside),
+          contrast(colours.inside, colours.outside),
+        ),
+        `${what} against its own fill`,
+      ).toBeGreaterThanOrEqual(3);
+    }
+  });
+}
+
+for (const look of CONTROL_LOOKS.filter((candidate) => candidate.high)) {
+  test(`the switch knob stands out from its track in ${look.name}`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'colours are the same on every device');
+    await page.emulateMedia({ colorScheme: look.scheme });
+    await openEntry(page, 'kit');
+    await page.evaluate(async (high) => {
+      if (high) document.documentElement.setAttribute('data-contrast', 'high');
+      else document.documentElement.removeAttribute('data-contrast');
+      // Lets the colour transitions finish, so the colours read are the theme's.
+      await new Promise((done) => requestAnimationFrame(done));
+      await Promise.all(document.getAnimations().map((animation) => animation.finished));
+    }, look.high);
+    for (const checked of ['false', 'true']) {
+      const track = page.locator(`main [role="switch"][aria-checked="${checked}"] .track`).first();
+      const colours = await track.evaluate((element) => ({
+        track: getComputedStyle(element).backgroundColor,
+        knob: getComputedStyle(element, '::after').backgroundColor,
+        ring: getComputedStyle(element, '::after').boxShadow,
+      }));
+      const ring = colours.ring.match(/rgba?\([^)]*\)/)?.[0];
+      const best = Math.max(
+        contrast(colours.knob, colours.track),
+        ring === undefined || !/ 1px/.test(colours.ring) ? 0 : contrast(ring, colours.track),
+      );
+      expect(best, `${checked === 'true' ? 'on' : 'off'} knob`).toBeGreaterThanOrEqual(3);
+    }
+  });
+}

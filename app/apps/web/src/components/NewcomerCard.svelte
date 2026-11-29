@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Localiser } from '@wwd/client-core';
   import IconButton from '../kit/IconButton.svelte';
+  import NamedText from '../kit/NamedText.svelte';
   import Panel from '../kit/Panel.svelte';
   import { hrefFor } from '../router.js';
   import Button from './Button.svelte';
@@ -16,7 +17,7 @@
 
 <Panel role="region" aria-labelledby="{uid}-heading" data-testid="home-newcomer">
   <div class="head">
-    <h2 id="{uid}-heading">{l.t('home-newcomer-heading')}</h2>
+    <h2 id="{uid}-heading"><NamedText localiser={l} text={l.t('home-newcomer-heading')} /></h2>
     <IconButton
       icon="close"
       label={l.t('home-newcomer-dismiss')}

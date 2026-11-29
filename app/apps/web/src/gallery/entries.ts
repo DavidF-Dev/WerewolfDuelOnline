@@ -153,6 +153,11 @@ async function tutorialTo(n: number): Promise<void> {
   await click('coach-next');
   await coachAt(2);
   await byTestId('plan-character-knight');
+  // The opponent seals a moment into the step; waiting for it makes every capture the same.
+  await until(
+    () => document.querySelector('[data-testid="opponent-plan"][data-sealed]'),
+    'their plan',
+  );
   if (n === 2) return;
   await click('plan-character-knight');
   await click('target-wolfen');

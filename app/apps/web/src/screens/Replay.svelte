@@ -24,7 +24,7 @@
   import PlanPanels from '../table/PlanPanels.svelte';
   import ShowdownList from '../table/ShowdownList.svelte';
   import { showdownSteps } from '../table/showdown.js';
-  import { characterName, commandLabel, logParts } from '../text.js';
+  import { characterName, commandLabel, logLine, logParts } from '../text.js';
 
   interface Props {
     localiser: Localiser;
@@ -107,16 +107,33 @@
 
   const view = $derived(step?.view);
   const showdown = $derived(view !== undefined && view.showdown !== null);
+  /** The events of this step alone. */
+  const stepEvents = $derived(events.slice(events.length - (step?.events.length ?? 0)));
   /** The step's events, less those the plan panels and the showdown list already show. */
   const logged = $derived.by((): Array<[number, Event]> => {
-    const own = events.slice(events.length - (step?.events.length ?? 0));
-    if (!showdown) return own;
+    if (!showdown) return stepEvents;
     const listed = new Set(showdownSteps(events).flatMap((s) => s.map(([seq]) => seq)));
-    return own.filter(([seq, event]) => !listed.has(seq) && !('plans_revealed' in event.kind));
+    return stepEvents.filter(
+      ([seq, event]) => !listed.has(seq) && !('plans_revealed' in event.kind),
+    );
   });
   /** Whether either hand still holds cards; once the showdown has begun, an empty pair is left out. */
   const handsHeld = $derived(
     view !== undefined && view.players.some((player) => player.hand_size > 0),
+  );
+
+  const position = $derived(
+    step === undefined
+      ? ''
+      : l.t('replay-position', { step: index + 1, total: steps.length, round: step.view.round }),
+  );
+  /** What happened at the step, read out after its position on each step. */
+  const happened = $derived(
+    stepEvents.length === 0
+      ? ''
+      : l.t('replay-step-events', {
+          events: stepEvents.map(([, event]) => logLine(l, event, seat)).join(' '),
+        }),
   );
 
   const nextRound = $derived(loaded?.roundStarts.find((start) => start > index));
@@ -177,8 +194,10 @@
         aria-disabled={index === 0}
         onclick={() => go(index - 1)}
       />
-      <p class="position" role="status" data-testid="replay-position">
-        {l.t('replay-position', { step: index + 1, total: steps.length, round: step.view.round })}
+      <p class="position" role="status" data-testid="replay-announcement">
+        <span data-testid="replay-position">{position}</span><span class="visually-hidden"
+          >{happened}</span
+        >
       </p>
       <IconButton
         icon="next"
@@ -258,6 +277,7 @@
       closeLabel={l.t('sheet-close')}
       onclose={() => (menuOpen = false)}
       testId="replay-menu"
+      focusHeading
     >
       <UnofficialNotice localiser={l} placement="inline" />
     </Sheet>

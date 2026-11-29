@@ -20,11 +20,11 @@ function renderCard(character: Character, props: Record<string, unknown> = {}) {
 describe('CharacterCard', () => {
   it('card accessible name includes initiative, faction and ability', () => {
     renderCard('knight');
-    const card = screen.getByRole('button');
+    const card = screen.getByRole('img', { name: /Knight/ });
     expect(card.getAttribute('aria-label')).toBe(
       '3, Knight, Human. Gain an Hourglass, then attack a Werewolf.',
     );
-    expect(screen.getByRole('button', { name: /^3, Knight, Human[.] / })).toBe(card);
+    expect(screen.getByRole('img', { name: /^3, Knight, Human[.] / })).toBe(card);
   });
 
   it('every character has its own ability text', () => {
@@ -35,7 +35,7 @@ describe('CharacterCard', () => {
 
   it('shows the given initiative in place of the printed one', () => {
     renderCard('knight', { initiative: 1 });
-    expect(screen.getByRole('button', { name: /^1, Knight, Human[.] / })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /^1, Knight, Human[.] / })).toBeTruthy();
     expect(screen.getByText('1', { selector: '[data-part="initiative"]' })).toBeTruthy();
   });
 
@@ -83,18 +83,11 @@ describe('CharacterCard', () => {
   });
 
   const description = (): string | null | undefined =>
-    document.getElementById(screen.getByRole('button').getAttribute('aria-describedby') ?? '')
+    document.getElementById(document.querySelector('.hit')?.getAttribute('aria-describedby') ?? '')
       ?.textContent;
 
-  it('a description is announced while the card is not disabled, and the reason while it is', () => {
-    const shown = renderCard('knight', { description: 'Read the coach first.' });
-    expect(description()).toBe('Read the coach first.');
-    shown.unmount();
-    renderCard('knight', {
-      state: 'disabled',
-      reason: 'Not now.',
-      description: 'Read the coach first.',
-    });
+  it('the reason is announced while the card is disabled', () => {
+    renderCard('knight', { state: 'disabled', reason: 'Not now.' });
     expect(description()).toBe('Not now.');
   });
 });

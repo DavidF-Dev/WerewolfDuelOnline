@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Localiser } from '@wwd/client-core';
   import { frame } from '../frame.svelte.js';
+  import NamedText from '../kit/NamedText.svelte';
 
   interface Props {
     localiser: Localiser;
@@ -16,7 +17,7 @@
 
 {#if placement === 'inline' || frame.fitScreens === 0}
   <p class={['notice', { 'page-width': placement === 'page' }]} data-testid="unofficial-notice">
-    {l.t('footer-unofficial')}
+    <NamedText localiser={l} text={l.t('footer-unofficial')} />
   </p>
 {/if}
 

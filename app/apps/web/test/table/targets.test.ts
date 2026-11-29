@@ -18,6 +18,9 @@ const description = (element: HTMLElement): string =>
     .map((id) => document.getElementById(id)?.textContent ?? '')
     .join(' ');
 
+/** How `card` is marked, less the Tab stop, which follows a tap. */
+const marks = (card: HTMLElement): string => card.outerHTML.replace(/ tabindex="-?\d"/, '');
+
 describe('Targets', () => {
   it('only the characters in my hand are in hand, never the Fool', () => {
     const hand: Character[] = ['knight', 'wolfen'];
@@ -41,16 +44,13 @@ describe('Targets', () => {
     const hand: Character[] = ['hunter', 'seer', 'villager'];
     render(TargetGrid, { props: { localiser, hand } });
     const panel = screen.getByRole('region', { name: 'Targets' });
-    const cards = within(panel).getAllByRole('button');
+    const cards = Array.from(panel.querySelectorAll<HTMLElement>('.hit'));
     const shown = shownTargets(hand);
     expect(cards).toHaveLength(TARGET_CARDS.length - hand.length);
 
-    const before = cards.map((card) => card.outerHTML);
+    const before = cards.map(marks);
     for (const card of cards) await userEvent.click(card);
-    expect(
-      cards.map((card) => card.outerHTML),
-      'a tap marks nothing',
-    ).toEqual(before);
+    expect(cards.map(marks), 'a tap marks nothing').toEqual(before);
 
     cards.forEach((card, i) => {
       const id = targetId(shown[i]!);
@@ -84,10 +84,10 @@ describe('Targets', () => {
     const myHand = state.view?.players[1].hand ?? [];
     const expected = shownTargets(myHand).map((card) => planned.includes(targetId(card)));
     expect(drawn()).toEqual(expected);
-    const sealedCards = within(sealed).getAllByRole('button');
-    const html = sealedCards.map((card) => card.outerHTML);
+    const sealedCards = Array.from(sealed.querySelectorAll<HTMLElement>('.hit'));
+    const html = sealedCards.map(marks);
     for (const card of sealedCards) await userEvent.click(card);
-    expect(sealedCards.map((card) => card.outerHTML)).toEqual(html);
+    expect(sealedCards.map(marks)).toEqual(html);
     expect(drawn()).toEqual(expected);
     expect(planned.filter((id) => !shownTargets(myHand).some((c) => targetId(c) === id))).toEqual(
       [],

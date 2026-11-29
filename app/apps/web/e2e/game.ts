@@ -137,12 +137,17 @@ export interface Table {
   guest: Page;
 }
 
+/** Readies a page before it first opens the app, such as to record what it announces. */
+export type PreparePage = (page: Page) => Promise<unknown>;
+
 /** Opens a host page and a guest page in one context and joins them. */
-export async function openTable(context: BrowserContext): Promise<Table> {
+export async function openTable(context: BrowserContext, prepare?: PreparePage): Promise<Table> {
   const host = await context.newPage();
+  await prepare?.(host);
   await host.goto('/#/local/host');
   const code = (await host.getByTestId('join-code').textContent()) ?? '';
   const guest = await context.newPage();
+  await prepare?.(guest);
   await guest.goto('/#/join');
   await guest.getByRole('radio', { name: 'This device' }).check();
   await guest.getByTestId('join-code-input').fill(code.trim());
@@ -191,10 +196,15 @@ export async function joinAs(page: Page, url: string, name: string): Promise<voi
 }
 
 /** Opens a host and a guest on separate devices (browser contexts) and seats them in a seeded room. */
-export async function openOnlineTable(browser: Browser, seed: string): Promise<OnlineTable> {
+export async function openOnlineTable(
+  browser: Browser,
+  seed: string,
+  prepare?: PreparePage,
+): Promise<OnlineTable> {
   const hostContext = await browser.newContext();
   const host = await hostContext.newPage();
   recordEvents(host);
+  await prepare?.(host);
   await host.goto('/');
   const code = await createSeededRoom(host, seed);
   await joinAs(host, `/#/join/${code}`, 'Host');
@@ -202,6 +212,7 @@ export async function openOnlineTable(browser: Browser, seed: string): Promise<O
   const guestContext = await browser.newContext();
   const guest = await guestContext.newPage();
   recordEvents(guest);
+  await prepare?.(guest);
   await joinAs(guest, `/#/join/${code}`, 'Guest');
   await expect(host.getByTestId('table')).toBeVisible();
   await expect(guest.getByTestId('table')).toBeVisible();
@@ -299,6 +310,8 @@ export interface PlayOptions {
   hold?: (page: Page, s: Snapshot, table: Table) => boolean;
   /** Stops early, before game over, once this holds for both pages. */
   until?: (s: Snapshot) => boolean;
+  /** Steps through every showdown result before moving on to the next round. */
+  catchUp?: boolean;
 }
 
 /**
@@ -358,6 +371,7 @@ export async function playToEnd(table: Table, options: PlayOptions): Promise<num
           timeout: BUDGET_WINDOW_MS + 2_000,
         })
         .toBeLessThan(SEND_BUDGET);
+      if (options.catchUp === true && cmd === 'next_round') await catchUpShowdown(page);
       await perform(page, cmd);
       times.push(Date.now());
       acted.set(page, key(s));
@@ -403,14 +417,23 @@ export async function expectGameOver(table: Table): Promise<void> {
   }
 }
 
-/** Presses Tab until the control with `testId` has focus. */
+/**
+ * Presses Tab until the control with `testId` has focus, or until focus is in its arrow-key group,
+ * and then the arrow keys until it has.
+ */
 export async function tabTo(page: Page, testId: string): Promise<void> {
+  const target = page.getByTestId(testId);
   for (let i = 0; i < 40; i += 1) {
-    const focused = await page.evaluate(
-      () => (document.activeElement as HTMLElement | null)?.dataset['testid'] ?? '',
-    );
-    if (focused === testId) return;
-    await page.keyboard.press('Tab');
+    const away = await target.evaluate((element) => {
+      const active = document.activeElement;
+      if (active === element) return 0;
+      const group = element.closest('[data-roving]');
+      if (group === null || active === null || !group.contains(active)) return null;
+      const items = Array.from(group.querySelectorAll('[tabindex]'));
+      return items.indexOf(element) - items.indexOf(active);
+    });
+    if (away === 0) return;
+    await page.keyboard.press(away === null ? 'Tab' : away > 0 ? 'ArrowRight' : 'ArrowLeft');
   }
-  await expect(page.getByTestId(testId)).toBeFocused();
+  await expect(target).toBeFocused();
 }

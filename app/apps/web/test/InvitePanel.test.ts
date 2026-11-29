@@ -68,7 +68,12 @@ describe('InvitePanel', () => {
 
   it('shows a QR code of the link and the waiting status', () => {
     render(InvitePanel, { props: { localiser, room: 'K7Q2MX', server: DEFAULT_SERVER } });
-    expect(screen.getByRole('img', { name: `${base()}#/join/K7Q2MX` })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'QR code of the invite link' })).toBeTruthy();
+    expect(
+      screen.queryByRole('img', { name: `${base()}#/join/K7Q2MX` }),
+      'not spelt out',
+    ).toBeNull();
+    expect(screen.getByText(`Invite link: ${base()}#/join/K7Q2MX`), 'shown as text').toBeTruthy();
     expect(screen.getByText('Waiting for your opponent…')).toBeTruthy();
   });
 });

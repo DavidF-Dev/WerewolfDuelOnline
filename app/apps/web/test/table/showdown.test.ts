@@ -365,9 +365,10 @@ describe('the showdown middle', () => {
       const line = (part: string) =>
         side.querySelector(`[data-part="${part}"]`)?.textContent?.trim();
       expect(line('side-who')).toBe(seat === state.seat ? 'You' : 'Opponent');
-      const name = side.querySelector('[role="group"]')?.getAttribute('aria-label') ?? '';
+      const card = side.querySelector('.hit');
+      const name = document.getElementById(card?.getAttribute('aria-describedby') ?? '');
       const first = reveal.plans_revealed.order[0] === seat;
-      expect(name, `${seat} says where it acts`).toMatch(
+      expect(name?.textContent, `${seat}'s card says where it acts`).toMatch(
         first ? /Acts first\.$/ : /Acts second\.$/,
       );
       expect(line('side-initiative')).toMatch(/^Initiative \d+( → \d+)?$/);
@@ -407,11 +408,12 @@ describe('the showdown middle', () => {
         const panel = within(middle).getByTestId(`plan-panel-${seat}`);
         const card = panel.querySelector('.card');
         expect(card?.classList, 'a target-size card').toContain('target');
-        expect(within(panel).getByRole('button').getAttribute('aria-label')).toContain(
+        expect(panel.querySelector('.hit')?.getAttribute('aria-label')).toContain(
           name({ character: plan.revealed.character }),
         );
-        const chips = Array.from(panel.querySelectorAll('[data-part="side-target"]'), (chip) =>
-          chip.textContent?.trim(),
+        const chips = Array.from(
+          panel.querySelectorAll('[data-part="side-target"] > [aria-hidden="true"]'),
+          (chip) => chip.textContent?.trim(),
         );
         expect(chips, `${seat}: a chip per target`).toEqual(
           plan.revealed.targets.map((target) => `→ ${name(target)}`),

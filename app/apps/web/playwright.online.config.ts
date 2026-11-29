@@ -9,6 +9,7 @@ export default defineConfig({
     'pause.spec.ts',
     'history.spec.ts',
     'a11y.spec.ts',
+    'announcements-online.spec.ts',
   ],
   globalSetup: './e2e/node-referee.ts',
   fullyParallel: true,

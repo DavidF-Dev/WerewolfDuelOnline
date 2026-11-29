@@ -1,6 +1,6 @@
 # Werewolf: Duel! Online — Design
 
-*Status: draft for approval · 2026-11-22*
+*Status: approved 2026-11-22, and implemented through M5 (complete and live, 2026-11-29). Later changes are recorded in place, marked with their milestone or date; ideas for future work are in §12 "Later".*
 *Background research and sources: [`docs/research/2026-11-21-research-and-recommendations.md`](../../research/2026-11-21-research-and-recommendations.md).*
 *Mockups: [`docs/mockups/mockups.html`](../../mockups/mockups.html).*
 

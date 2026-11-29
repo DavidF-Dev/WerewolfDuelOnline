@@ -24,7 +24,12 @@ The app and the `wwd` tool speak English, German and Japanese. The app follows t
 
 ## Status
 
-Milestones M1 to M4 are complete: the rules engine, the local loop, online play, and the finished app, with its screens, settings, pausing and saved games, rematches, history with replays and stats, backups, and installing as an app that opens offline. M5 is complete too: German and Japanese, a rulebook and tutorial, and an accessibility pass: a WCAG 2.2 AA audit whose serious and moderate findings, and several of its minor ones, were fixed for screen readers, keyboards and low vision.
+The project is complete and live. Every planned milestone is done:
+
+- **M1–M4:** the rules engine, the local loop, online play, and the finished app, with its screens, settings, pausing and saved games, rematches, history with replays and stats, backups, and installing as an app that opens offline.
+- **M5:** German and Japanese, a rulebook and tutorial, and an accessibility pass: a WCAG 2.2 AA audit whose serious and moderate findings, and several of its minor ones, were fixed for screen readers, keyboards and low vision.
+
+Ideas for later (LAN play, pass-and-play, a computer opponent, matchmaking) are listed in the design spec's §12. Deploys are started by hand; see the deployment guide.
 
 ## Repository layout
 
@@ -66,8 +71,14 @@ The dev server plays a two-tab game against an in-browser referee. For browser t
 - [Deployment guide](docs/deploy.md): GitHub Pages, Cloudflare Workers and self-hosting.
 - [Mockups](docs/mockups/mockups.html): low-fidelity screen designs (open in a browser).
 - [Card and plan-screen mockups](docs/mockups/cards-and-plan.html): sections H and I are binding for the cards and the plan screen.
-- [Cards, plan screen and Home design note](docs/superpowers/specs/2026-11-24-cards-plan-home-design.md): the card anatomy, the plan screen and Home.
-- [Layout pass plan](docs/superpowers/plans/2026-11-23-layout-pass.md): the implementation plan for the layout pass.
+- Design notes, each with its implementation plan in [`docs/superpowers/plans/`](docs/superpowers/plans/):
+  - [Cards, plan screen and Home](docs/superpowers/specs/2026-11-24-cards-plan-home-design.md): the card anatomy, the plan screen and Home.
+  - [Desktop width and removing a game from Continue](docs/superpowers/specs/2026-11-25-desktop-width-and-continue-remove-design.md).
+  - [Languages](docs/superpowers/specs/2026-11-26-m5-languages-design.md): German and Japanese, their grammar and fonts.
+  - [Playtest fixes](docs/superpowers/specs/2026-11-27-playtest-fixes-design.md): in-hand targets, the plan screen, markers, the reveal and showdown.
+  - [Rulebook and tutorial](docs/superpowers/specs/2026-11-26-m5-rulebook-tutorial-design.md): the rules pages and the coached tutorial.
+  - [Accessibility fixes](docs/superpowers/specs/2026-11-29-accessibility-fixes-design.md): what the audit's fixes changed.
+- [Accessibility audit](docs/research/2026-11-29-accessibility-audit.md): the WCAG 2.2 AA audit, its findings and priorities.
 - [Research and recommendations](docs/research/2026-11-21-research-and-recommendations.md): background and alternatives considered.
 
 ## Licence

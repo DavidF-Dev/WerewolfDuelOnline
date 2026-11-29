@@ -50,6 +50,9 @@ const GAME_TERMS = new Set([
 /** Acronyms, which keep their capitals in sentence case. */
 const ACRONYMS = new Set(['PIN', 'PINs']);
 
+/** Proper nouns, which keep their capitals in sentence case. */
+const PROPER_NOUNS = new Set(['GitHub']);
+
 /** Every single-line message of the UI file, as [id, value]. */
 function uiMessages(): Array<[string, string]> {
   const ftl = readFileSync(new URL('../locales/en/ui.ftl', import.meta.url), 'utf8');
@@ -76,7 +79,13 @@ function sentenceCaseProblems(value: string): string[] {
     if (i === 0 || /[.?!]$/.test(words[i - 1]!) || words[i - 1] === '·' || /^["“]/u.test(word))
       continue;
     const bare = word.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
-    if (/^\p{Lu}/u.test(bare) && !GAME_TERMS.has(bare) && !ACRONYMS.has(bare)) problems.push(bare);
+    if (
+      /^\p{Lu}/u.test(bare) &&
+      !GAME_TERMS.has(bare) &&
+      !ACRONYMS.has(bare) &&
+      !PROPER_NOUNS.has(bare)
+    )
+      problems.push(bare);
   }
   return problems;
 }

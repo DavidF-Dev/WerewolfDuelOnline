@@ -1,0 +1,16 @@
+Werewolf: Duel! Online - privacy
+Effective 30 November 2026. Also at https://github.com/DavidF-Dev/WerewolfDuelOnline/blob/main/PRIVACY.txt
+
+The game has no accounts, analytics, advertising, cookies or tracking. It collects nothing about you for the developer.
+
+Your settings, game history and saved games stay on your device, in your browser. They leave it only if you export a backup.
+
+To play online, the game connects to a game server (the referee) that runs the game for both players. It receives the display name you choose, if any, and your moves. While a room exists it keeps both display names, the moves played, and a seat code and PIN that let you rejoin. A room is deleted 24 hours after its game ends, or after 30 days without activity.
+
+The referee runs on Cloudflare. Your network address is used, in memory and for at most an hour, to limit how many games can be created; it is never stored. Cloudflare, and GitHub Pages, which serves the app, keep their own standard request logs.
+
+If you choose another server in Settings, or follow an invite that names one, that server's operator receives this information instead.
+
+You may ask for access to your data or its deletion, and you may complain to your data protection authority.
+
+Contact: contact@davidfdev.com

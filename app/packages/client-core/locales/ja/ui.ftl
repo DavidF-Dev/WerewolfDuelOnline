@@ -244,7 +244,8 @@ settings-speed-instant = すぐに表示
 settings-haptics = 自分の番になったら振動する
 settings-gameplay = ゲームプレイ
 settings-confirm-plan = プランを確定する前に確認する
-settings-rules-hints = ルールのヒント
+settings-rules-hints = ルールのおさらい
+settings-rules-hints-hint = 選ぶたびに、そのもとになるルールを1行で表示します。
 settings-network = ネットワーク
 settings-server = サーバー
 settings-server-default = 標準
@@ -302,14 +303,18 @@ delete-export-first = 先にバックアップを書き出す
 delete-cancel = キャンセル
 delete-failed = データを削除できませんでした。
 settings-about = このアプリについて
-settings-credits = クレジット
-settings-licences = ライセンス
+settings-about-app = アプリの情報
 toggle-on = オン
 toggle-off = オフ
 
 ## About
 about-heading = このアプリについて
 about-version = バージョン{ $version }
+about-whats-new = 更新履歴 ↗
+about-whats-new-label = 更新履歴（新しいタブで開きます）
+about-source = GitHubのソースコード ↗
+about-source-label = GitHubのソースコード（新しいタブで開きます）
+about-privacy-heading = プライバシー
 about-credits-heading = クレジット
 about-credit-line = { $name }（{ $licence }）
 # The credit for this game's own engine and app.

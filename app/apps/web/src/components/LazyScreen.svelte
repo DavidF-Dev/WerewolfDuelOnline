@@ -15,6 +15,7 @@
     load,
     title,
     back,
+    onback,
     status,
     failed,
     reload,
@@ -27,6 +28,8 @@
     title: string;
     /** The back button's accessible name. */
     back: string;
+    /** What the back button does; by default it returns to the previous screen. */
+    onback?: () => void;
     /** What the screen says while its code loads; a spinner alone without it. */
     status?: string;
     /** What the screen says when its code can't be fetched. */
@@ -59,14 +62,14 @@
 
 {#await loading}
   <div class="stand-in" bind:this={standIn}>
-    <Screen {title} {back} testId="{testId}-loading">
+    <Screen {title} {back} {onback} testId="{testId}-loading">
       <p role="status">{status}<Spinner spaced={status !== undefined} /></p>
     </Screen>
   </div>
 {:then loaded}
   {@render children(loaded)}
 {:catch}
-  <Screen {title} {back} testId="{testId}-failed">
+  <Screen {title} {back} {onback} testId="{testId}-failed">
     <p role="alert">{failed}</p>
     <Button onclick={() => void reloadApp()}>{reload}</Button>
   </Screen>

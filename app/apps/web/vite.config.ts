@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { svelteTesting } from '@testing-library/svelte/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { FONT_CACHE } from './src/theme/font-cache.js';
 
@@ -17,6 +19,22 @@ const { version } = JSON.parse(
   version: string;
 };
 
+/** Provides `virtual:privacy`, whose default export is the text of the repository's privacy notice. */
+function privacyNotice(): Plugin {
+  const file = fileURLToPath(new URL('../../../PRIVACY.txt', import.meta.url));
+  const id = 'virtual:privacy';
+  const resolved = `\0${id}`;
+  return {
+    name: 'wwd-privacy-notice',
+    resolveId: (source) => (source === id ? resolved : undefined),
+    load(loading) {
+      if (loading !== resolved) return undefined;
+      this.addWatchFile(file);
+      return `export default ${JSON.stringify(readFileSync(file, 'utf8'))};`;
+    },
+  };
+}
+
 /** The Moonlit app bar colour, which the installed app's title bar and splash screen use. */
 const THEME_COLOUR = '#1f2a44';
 
@@ -25,6 +43,7 @@ export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [
     svelte(),
+    privacyNotice(),
     svelteTesting(),
     VitePWA({
       registerType: 'prompt',

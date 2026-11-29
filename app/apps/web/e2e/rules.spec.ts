@@ -25,6 +25,35 @@ test('Next walks the rules from the goal to the fine points, and Back returns to
   await expect(page.getByTestId('rules-sections')).toBeVisible();
 });
 
+test('Back from a rules page reached by Next, then Back from How to play, reaches Home', async ({
+  page,
+}) => {
+  await page.goto('/#/');
+  await page.getByTestId('home-how-to-play').click();
+  await page.getByTestId('rules-section-goal').click();
+  await page.getByTestId('rules-next').click();
+  await expect(page).toHaveURL(/#\/rules\/setup$/);
+  const back = page.getByRole('banner').getByRole('button', { name: 'Back' });
+  await back.click();
+  await expect(page).toHaveURL(/#\/how-to-play$/);
+  await expect(page.getByTestId('rules-sections')).toBeVisible();
+  await back.click();
+  await expect(page).toHaveURL(/#\/$/);
+  await expect(page.getByTestId('home-how-to-play')).toBeVisible();
+});
+
+test('opened on a rules page, Back, then Back, reaches Home', async ({ page }) => {
+  await page.goto('/#/rules/characters');
+  await expect(page.getByTestId('rules-page')).toBeVisible();
+  const back = page.getByRole('banner').getByRole('button', { name: 'Back' });
+  await back.click();
+  await expect(page).toHaveURL(/#\/how-to-play$/);
+  await expect(page.getByTestId('rules-sections')).toBeVisible();
+  await back.click();
+  await expect(page).toHaveURL(/#\/$/);
+  await expect(page.getByTestId('home-how-to-play')).toBeVisible();
+});
+
 test('an unknown rules section opens How to play', async ({ page }) => {
   await page.goto('/#/rules/nope');
   await expect(page.getByTestId('rules-sections')).toBeVisible();

@@ -190,6 +190,32 @@ describe('Settings', () => {
     await waitFor(async () => expect((await store.settings.get()).language).toBe('ja'));
   });
 
+  it('Rule reminders says what it does, as the description of its switch', async () => {
+    render(Settings, { props: { localiser } });
+    const toggle = await screen.findByRole('switch', { name: 'Rule reminders' });
+    const described = toggle.getAttribute('aria-describedby');
+    expect(described).not.toBeNull();
+    expect(document.getElementById(described ?? '')?.textContent).toBe(
+      'A one-line reminder of the rule behind each decision.',
+    );
+    expect(screen.queryByText('Rules hints')).toBeNull();
+  });
+
+  it('Rule reminders keeps its stored key', async () => {
+    const user = userEvent.setup();
+    render(Settings, { props: { localiser } });
+    await user.click(await screen.findByRole('switch', { name: 'Rule reminders' }));
+    await waitFor(async () => expect((await store.settings.get()).rulesHints).toBe(false));
+  });
+
+  it('links to About once, as About this app', async () => {
+    render(Settings, { props: { localiser } });
+    const link = await screen.findByRole('link', { name: 'About this app' });
+    expect(link.getAttribute('href')).toBe('#/about');
+    expect(screen.queryByRole('link', { name: 'Credits' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Licences' })).toBeNull();
+  });
+
   it('has one h1 and a back button', async () => {
     render(Settings, { props: { localiser } });
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
@@ -219,6 +245,55 @@ describe('About', () => {
     ).toBeTruthy();
     expect(screen.getByText(/MIT OR Apache-2.0/)).toBeTruthy();
     expect(screen.getByText(/Placeholder shapes/)).toBeTruthy();
+  });
+});
+
+describe('About links and privacy', () => {
+  it('shows the version, the two links and privacy, in that order, before the credits', () => {
+    render(About, { props: { localiser } });
+    const whatsNew = screen.getByRole('link', { name: "What's new (opens in a new tab)" });
+    expect(whatsNew.getAttribute('href')).toBe(
+      'https://github.com/DavidF-Dev/WerewolfDuelOnline/blob/main/CHANGELOG.md',
+    );
+    const source = screen.getByRole('link', { name: 'Source code on GitHub (opens in a new tab)' });
+    expect(source.getAttribute('href')).toBe('https://github.com/DavidF-Dev/WerewolfDuelOnline');
+    for (const link of [whatsNew, source]) {
+      expect(link.getAttribute('target')).toBe('_blank');
+      expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    }
+    const privacy = screen.getByRole('region', { name: 'Privacy' });
+    const credits = screen.getByRole('region', { name: 'Credits' });
+    const version = screen.getByText(/^Version \d/);
+    const order = [version, whatsNew, source, privacy, credits];
+    for (let i = 1; i < order.length; i++) {
+      expect(
+        order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
+  });
+
+  it('shows the privacy notice in English, without repeating its title', () => {
+    render(About, { props: { localiser } });
+    const privacy = screen.getByRole('region', { name: 'Privacy' });
+    const notice = privacy.querySelector('[lang="en"]');
+    expect(notice).not.toBeNull();
+    expect(within(privacy).getByText(/^Effective 30 November 2026\./)).toBeTruthy();
+    expect(within(privacy).getByText('Contact: contact@davidfdev.com')).toBeTruthy();
+    expect(within(privacy).queryByText(/Werewolf: Duel! Online - privacy/)).toBeNull();
+    expect(notice?.querySelectorAll('p')).toHaveLength(8);
+  });
+
+  it('keeps the privacy notice in English in another language, under a translated heading', async () => {
+    await loadLocale('de');
+    const l = createLocaliser('de');
+    render(About, { props: { localiser: l } });
+    const privacy = screen.getByRole('region', { name: 'Datenschutz' });
+    expect(
+      within(privacy)
+        .getByText(/^The game has no accounts/)
+        .closest('[lang]')
+        ?.getAttribute('lang'),
+    ).toBe('en');
   });
 });
 

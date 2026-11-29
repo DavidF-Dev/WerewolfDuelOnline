@@ -244,7 +244,8 @@ settings-speed-instant = Instant
 settings-haptics = Vibrate on my turn
 settings-gameplay = Gameplay
 settings-confirm-plan = Confirm before sealing a plan
-settings-rules-hints = Rules hints
+settings-rules-hints = Rule reminders
+settings-rules-hints-hint = A one-line reminder of the rule behind each decision.
 settings-network = Network
 settings-server = Server
 settings-server-default = Default
@@ -311,14 +312,19 @@ delete-export-first = Export backup first
 delete-cancel = Cancel
 delete-failed = The data could not be deleted.
 settings-about = About
-settings-credits = Credits
-settings-licences = Licences
+settings-about-app = About this app
 toggle-on = ON
 toggle-off = OFF
 
 ## About
 about-heading = About
 about-version = Version { $version }
+about-whats-new = What's new ↗
+about-whats-new-label = What's new (opens in a new tab)
+about-source = Source code on GitHub ↗
+about-source-label = Source code on GitHub (opens in a new tab)
+# The heading of the privacy notice; the notice itself is in English in every language.
+about-privacy-heading = Privacy
 about-credits-heading = Credits
 about-credit-line = { $name }, { $licence }
 # The credit for this game's own engine and app.

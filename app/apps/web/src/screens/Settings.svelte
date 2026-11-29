@@ -371,6 +371,7 @@
       />
       <Toggle
         label={l.t('settings-rules-hints')}
+        hint={l.t('settings-rules-hints-hint')}
         checked={settings.rulesHints}
         onText={l.t('toggle-on')}
         offText={l.t('toggle-off')}
@@ -479,8 +480,7 @@
       <div data-part="setting">
         <span data-part="setting-name">{l.t('about-version', { version: __APP_VERSION__ })}</span>
         <span data-part="setting-control">
-          <a class="link hit-area" href={hrefFor('about')}>{l.t('settings-credits')}</a>
-          <a class="link hit-area" href={hrefFor('about')}>{l.t('settings-licences')}</a>
+          <a class="link hit-area" href={hrefFor('about')}>{l.t('settings-about-app')}</a>
         </span>
       </div>
       <p class="note copyright">{COPYRIGHT}</p>

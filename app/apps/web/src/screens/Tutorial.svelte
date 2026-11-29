@@ -6,7 +6,7 @@
   import Screen from '../components/Screen.svelte';
   import { getDeviceStore, patchSettings } from '../device-store.js';
   import { loadEngine } from '../engine.js';
-  import { hrefFor } from '../router.js';
+  import { goUpTo, replaceWith } from '../router.js';
   import { showScreenTop } from '../shell.js';
   import { motionReduced } from '../settings/apply.js';
   import { display } from '../settings/display.svelte.js';
@@ -77,10 +77,10 @@
     attempt += 1;
   }
 
-  /** Ends the tutorial and goes to How to play, in place of the tutorial in the history. */
+  /** Ends the tutorial and goes up to How to play, whose Back then never returns to the tutorial. */
   function leave(): void {
     run?.dispose();
-    location.replace(hrefFor('how-to-play'));
+    goUpTo('how-to-play');
   }
 
   async function displayName(): Promise<string> {
@@ -136,7 +136,7 @@
   onMount(() => {
     const leaving = (): void => run?.dispose();
     const restored = (event: PageTransitionEvent): void => {
-      if (event.persisted) location.replace(hrefFor('how-to-play'));
+      if (event.persisted) replaceWith('how-to-play');
     };
     window.addEventListener('pagehide', leaving);
     window.addEventListener('pageshow', restored);

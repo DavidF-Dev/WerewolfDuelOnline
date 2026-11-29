@@ -15,12 +15,19 @@ jobs:
     name: Read the deployment settings
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions: {}
+    permissions:
+      contents: read
     outputs:
       referee: ${{ steps.check.outputs.referee }}
       production-origins: ${{ steps.check.outputs.production-origins }}
       staging-origins: ${{ steps.check.outputs.staging-origins }}
     steps:
+      # A deploy stops here, before anything deploys, unless the changelog names the version deployed.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the changelog's latest version is the app's version
+        run: node scripts/check-changelog.mjs
       - name: Check the referee settings
         id: check
         env:

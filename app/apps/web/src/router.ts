@@ -127,14 +127,59 @@ export function navigate(name: PageName): void {
   location.hash = hrefFor(name);
 }
 
-// Set once the address changes after the page loads, which means there is an earlier screen to go back to.
-let navigatedInApp = false;
-window.addEventListener('hashchange', () => {
-  navigatedInApp = true;
-});
+/** The key under which each history entry records the address of the entry before it. */
+const PREVIOUS = 'wwdPrevious';
 
-/** Returns to the previous screen, or to home when this page was opened on the current one. */
+interface Entry {
+  [PREVIOUS]?: string | null;
+}
+
+const entryState = (): Entry | null =>
+  typeof history.state === 'object' ? (history.state as Entry | null) : null;
+
+/** The address of the entry before the current one in the history, or null when there is none. */
+export function previousHash(): string | null {
+  return entryState()?.[PREVIOUS] ?? null;
+}
+
+const markEntry = (previous: string | null): void => {
+  history.replaceState({ ...entryState(), [PREVIOUS]: previous }, '');
+};
+
+/** Records `from` as the address before the current entry, unless the entry already has one. */
+export function recordArrival(from: string): void {
+  if (entryState()?.[PREVIOUS] === undefined) markEntry(from || hrefFor('home'));
+}
+
+window.addEventListener('hashchange', (event) => {
+  // A change reported after the address has moved on describes an entry that is no longer current.
+  if (new URL(event.newURL).hash !== location.hash) return;
+  recordArrival(new URL(event.oldURL).hash);
+});
+if (entryState()?.[PREVIOUS] === undefined) markEntry(null);
+
+/** Shows `hash` in place of the current entry in the history, keeping what came before it. */
+export function replaceHash(hash: string): void {
+  if (hash === location.hash) return;
+  const previous = previousHash();
+  location.replace(hash);
+  markEntry(previous);
+}
+
+/** Shows page `name` in place of the current entry in the history. */
+export const replaceWith = (name: PageName): void => replaceHash(hrefFor(name));
+
+/**
+ * Goes up to page `name`: back in the history when it is the entry before this one, so that entry
+ * is not visited twice, and otherwise by showing it in place of this entry.
+ */
+export function goUpTo(name: PageName): void {
+  if (previousHash() === hrefFor(name)) history.back();
+  else replaceWith(name);
+}
+
+/** Returns to the previous screen in the app, or to home when no screen of the app came before. */
 export function goBack(): void {
-  if (navigatedInApp) history.back();
+  if (previousHash() !== null) history.back();
   else navigate('home');
 }

@@ -2,7 +2,7 @@
 
 **Werewolf: Duel! Online** is an unofficial digital version of the two-player bluffing card game *Werewolf: Duel!* by Whales Entertainment. It is played in the browser on desktop and mobile as an installable PWA. Friends connect with a join code. A server-side **referee** runs the rules engine and sends each player only their own view.
 
-**Status:** M1 (the rules engine and `wwd` CLI in `engine/`), M2 (WASM bindings, protocol, referee core, client core and an unstyled two-tab web table in `app/`), M3 (online play: the Node and Cloudflare referees, join codes, reconnection, seat PINs, the mobile lifecycle, and the deploy workflow and guide in `docs/deploy.md`) and M4 (the product: every screen in the Moonlit theme, settings, pause and resume including from a save file, rematch, history with replays and stats, backups, and the installable PWA with an offline shell) are complete. M5's first project, languages (German and Japanese across the app and `wwd`), is complete, and so are the playtest fixes (in-hand targets are illegal, engine 0.3.0 and protocol 4; the plan screen, hand, marker and reveal and showdown changes). M5's second project, the rulebook and tutorial (How to play as a hub, six rules pages, and a coached tutorial round, in all three languages), is complete. The deferred gameplay settings were dropped (owner, 2026-11-29). M5's last project, the accessibility pass (the WCAG 2.2 AA audit and its fixes), is complete, so M5 is complete. **The project is complete and live** (2026-11-29). New work starts with a design: the spec's §12 "Later" lists the candidates, and the items the accessibility pass left for later are in §8.5. Deploys run only by hand (`docs/deploy.md`).
+**Status:** M1 (the rules engine and `wwd` CLI in `engine/`), M2 (WASM bindings, protocol, referee core, client core and an unstyled two-tab web table in `app/`), M3 (online play: the Node and Cloudflare referees, join codes, reconnection, seat PINs, the mobile lifecycle, and the deploy workflow and guide in `docs/deploy.md`) and M4 (the product: every screen in the Moonlit theme, settings, pause and resume including from a save file, rematch, history with replays and stats, backups, and the installable PWA with an offline shell) are complete. M5's first project, languages (German and Japanese across the app and `wwd`), is complete, and so are the playtest fixes (in-hand targets are illegal, engine 0.3.0 and protocol 4; the plan screen, hand, marker and reveal and showdown changes). M5's second project, the rulebook and tutorial (How to play as a hub, six rules pages, and a coached tutorial round, in all three languages), is complete. The deferred gameplay settings were dropped (owner, 2026-11-29). M5's last project, the accessibility pass (the WCAG 2.2 AA audit and its fixes), is complete, so M5 is complete. **The project is complete and live** (2026-11-29), released as 1.0.0 (2026-11-30). New work starts with a design: the spec's §12 "Later" lists the candidates, and the items the accessibility pass left for later are in §8.5. Deploys run only by hand (`docs/deploy.md`).
 
 ## Documents (read these first)
 
@@ -22,6 +22,8 @@
 | [`docs/research/2026-11-29-accessibility-audit.md`](docs/research/2026-11-29-accessibility-audit.md) | M5 accessibility audit (WCAG 2.2 AA): findings by severity, with fixes and a priority order |
 | [`docs/superpowers/specs/2026-11-29-accessibility-fixes-design.md`](docs/superpowers/specs/2026-11-29-accessibility-fixes-design.md) | Design note for the accessibility fixes: what is in scope and the calls the audit left open |
 | [`docs/superpowers/plans/2026-11-29-accessibility-fixes.md`](docs/superpowers/plans/2026-11-29-accessibility-fixes.md) | Implementation plan for the accessibility fixes |
+| [`CHANGELOG.md`](CHANGELOG.md) | Release notes (Keep a Changelog); its latest section must be the app version, checked by `scripts/check-changelog.mjs` |
+| [`PRIVACY.txt`](PRIVACY.txt) | The privacy notice, which About shows; English only |
 | [`docs/mockups/mockups.html`](docs/mockups/mockups.html) | Low-fidelity screen mockups (open in a browser) |
 | [`docs/mockups/cards-and-plan.html`](docs/mockups/cards-and-plan.html) | Card and plan-screen mockups; sections H and I are binding |
 | `rulebook.pdf`, `cards.pdf` | The physical game's rulebook and card scans. Reference only: git-ignored, never commit or reproduce them |
@@ -31,7 +33,7 @@
 ```
 engine/   Rust workspace: wwd-core (rules library), wwd-cli (`wwd` binary), wwd-wasm (bindings)
 app/      TypeScript pnpm workspace: engine, protocol, transport, referee-core, referee-memory, referee-service, referee-node, referee-cloudflare, client-core, apps/web (Svelte 5 + Vite PWA; its Playwright suites are in `apps/web/e2e`)
-scripts/  smoke.mjs: post-deploy smoke test of a referee
+scripts/  smoke.mjs: post-deploy smoke test of a referee; check-changelog.mjs: the changelog's latest version is the app's
 docs/     spec, plans, research, mockups, deploy guide
 .github/  workflows: engine, app (including the `docker` job), deploy; actions/setup-app (shared toolchain set-up)
 ```
@@ -64,7 +66,11 @@ App, from `app/`:
   - `pnpm --filter @wwd/referee-cloudflare dev` (`wrangler dev` in local workerd, with test overrides; never deploys)
 - `BASE_PATH=/<repo> pnpm --filter @wwd/web build` (a build served under a sub-path, as on a GitHub Pages project site)
 
-Smoke test, from the repository root: `node scripts/smoke.mjs <referee-url>` (for example `http://localhost:8787`). It makes four requests (up to seven while retrying `/health`) and creates one room. Deployment is in `docs/deploy.md`; never deploy to Cloudflare from a dev machine except as described there.
+Smoke test, from the repository root: `node scripts/smoke.mjs <referee-url>` (for example `http://localhost:8787`). It makes four requests (up to seven while retrying `/health`) and creates one room.
+
+Changelog check, from the repository root: `node scripts/check-changelog.mjs` (fails unless the first released section of `CHANGELOG.md` is the app version in `app/apps/web/package.json`, with a valid date; CI's `check` job and the deploy's first step run it).
+
+Deployment is in `docs/deploy.md`; never deploy to Cloudflare from a dev machine except as described there.
 
 ## Ground rules
 

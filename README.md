@@ -22,22 +22,13 @@ New players can learn in the app: How to play has the rules in our own words, si
 
 The app and the `wwd` tool speak English, German and Japanese. The app follows the browser's language unless one is chosen in Settings, and can switch in the middle of a game; `wwd --lang de` or `wwd --lang ja` picks one at the terminal. German and Japanese text load when that language is chosen, and the installed app keeps them for offline play; the Japanese fonts are downloaded only when Japanese is chosen.
 
-## Status
-
-The project is complete and live. Every planned milestone is done:
-
-- **M1–M4:** the rules engine, the local loop, online play, and the finished app, with its screens, settings, pausing and saved games, rematches, history with replays and stats, backups, and installing as an app that opens offline.
-- **M5:** German and Japanese, a rulebook and tutorial, and an accessibility pass: a WCAG 2.2 AA audit whose serious and moderate findings, and several of its minor ones, were fixed for screen readers, keyboards and low vision.
-
-Ideas for later (LAN play, pass-and-play, a computer opponent, matchmaking) are listed in the design spec's §12. Deploys are started by hand; see the deployment guide.
-
 ## Repository layout
 
 ```
 engine/   Rust workspace: wwd-core (rules), wwd-cli (the wwd tool), wwd-wasm (WebAssembly bindings)
 app/      TypeScript pnpm workspace: protocol, transport, referee core and adapters, client core, web app
 docs/     design spec, milestone plans, research, mockups, deployment guide
-scripts/  the deployment smoke test
+scripts/  the deployment smoke test and the changelog check
 ```
 
 ## Building and testing
@@ -68,7 +59,9 @@ The dev server plays a two-tab game against an in-browser referee. For browser t
 ## Documents
 
 - [Design spec](docs/superpowers/specs/2026-11-22-werewolf-duel-online-design.md): architecture, protocol and the rules specification.
-- [Deployment guide](docs/deploy.md): GitHub Pages, Cloudflare Workers and self-hosting.
+- [Changelog](CHANGELOG.md): what each release changed.
+- [Privacy](PRIVACY.txt): what the game keeps, where, and for how long.
+- [Deployment guide](docs/deploy.md): GitHub Pages, Cloudflare Workers and self-hosting. Deploys are started by hand, and each first checks that the changelog's latest version is the app's version (`node scripts/check-changelog.mjs`).
 - [Mockups](docs/mockups/mockups.html): low-fidelity screen designs (open in a browser).
 - [Card and plan-screen mockups](docs/mockups/cards-and-plan.html): sections H and I are binding for the cards and the plan screen.
 - Design notes, each with its implementation plan in [`docs/superpowers/plans/`](docs/superpowers/plans/):

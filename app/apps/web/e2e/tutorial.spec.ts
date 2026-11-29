@@ -364,13 +364,13 @@ for (const lang of LANGUAGES) {
   });
 }
 
-test('the tutorial ignores showdown speed, confirm plan and rules hints', async ({ page }) => {
-  // Each set the other way from how the tutorial plays: results at once, a seal to confirm, hints.
+test('the tutorial ignores showdown speed, confirm plan and rule reminders', async ({ page }) => {
+  // Each set the other way from how the tutorial plays: results at once, a seal to confirm, reminders.
   await page.goto('/#/settings');
   const main = page.getByRole('main');
   await main.getByRole('radio', { name: 'Instant' }).check();
   await expect(main.getByRole('radio', { name: 'Instant' })).toBeChecked();
-  for (const name of ['Confirm before sealing a plan', 'Rules hints']) {
+  for (const name of ['Confirm before sealing a plan', 'Rule reminders']) {
     await expect(main.getByRole('switch', { name })).toHaveAttribute('aria-checked', 'true');
   }
 

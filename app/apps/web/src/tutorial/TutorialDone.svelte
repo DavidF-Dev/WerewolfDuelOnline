@@ -5,7 +5,7 @@
   import Icon from '../kit/Icon.svelte';
   import Panel from '../kit/Panel.svelte';
   import RichText from '../kit/RichText.svelte';
-  import { hrefFor } from '../router.js';
+  import { hrefFor, replaceHash } from '../router.js';
   import { rulesHref } from '../rules/sections.js';
   import { rulesParts } from '../rules/text.js';
 
@@ -21,6 +21,15 @@
   const uid = $props.id();
 
   const LEARNED = ['goal', 'plan', 'reveal', 'showdown'] as const;
+
+  // Replaces the current entry on a plain click; a modified click keeps the link's default.
+  function openRules(event: MouseEvent): void {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+      return;
+    }
+    event.preventDefault();
+    replaceHash(rulesHref('goal'));
+  }
 </script>
 
 <Screen title={l.t('tutorial-heading')} testId="tutorial-done" back={l.t('back')} onback={onLeave}>
@@ -43,7 +52,7 @@
   <Button variant="primary" href={hrefFor('online-new')} data-testid="tutorial-done-play"
     >{l.t('tutorial-done-play')}</Button
   >
-  <Button href={rulesHref('goal')} data-testid="tutorial-done-rules"
+  <Button href={rulesHref('goal')} data-testid="tutorial-done-rules" onclick={openRules}
     >{l.t('tutorial-done-rules')}</Button
   >
   <Button data-testid="tutorial-done-again" onclick={onAgain}>{l.t('tutorial-done-again')}</Button>

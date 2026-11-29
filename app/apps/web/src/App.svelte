@@ -11,7 +11,7 @@
   import LazyScreen from './components/LazyScreen.svelte';
   import UnofficialNotice from './components/UnofficialNotice.svelte';
   import UpdateBanner from './components/UpdateBanner.svelte';
-  import { route } from './router.js';
+  import { goUpTo, route } from './router.js';
   import About from './screens/About.svelte';
   import CreateOnline from './screens/CreateOnline.svelte';
   import Home from './screens/Home.svelte';
@@ -96,6 +96,7 @@
         back={localiser.t('back')}
         failed={localiser.t('screen-load-failed')}
         reload={localiser.t('update-reload')}
+        onback={() => goUpTo('how-to-play')}
         status={localiser.t('tutorial-starting')}
         testId="tutorial"
       >
@@ -109,6 +110,7 @@
         back={localiser.t('back')}
         failed={localiser.t('screen-load-failed')}
         reload={localiser.t('update-reload')}
+        onback={() => goUpTo('how-to-play')}
         testId="rules"
       >
         {#snippet children(screen)}<screen.default {localiser} {section} />{/snippet}

@@ -244,7 +244,8 @@ settings-speed-instant = Sofort
 settings-haptics = Vibrieren, wenn ich dran bin
 settings-gameplay = Spiel
 settings-confirm-plan = Vor dem Versiegeln nachfragen
-settings-rules-hints = Regelhinweise
+settings-rules-hints = Regelerinnerungen
+settings-rules-hints-hint = Eine Zeile, die an die Regel hinter jeder Entscheidung erinnert.
 settings-network = Netzwerk
 settings-server = Server
 settings-server-default = Standard
@@ -311,14 +312,18 @@ delete-export-first = Erst Backup exportieren
 delete-cancel = Abbrechen
 delete-failed = Die Daten konnten nicht gelöscht werden.
 settings-about = Über
-settings-credits = Nachweise
-settings-licences = Lizenzen
+settings-about-app = Über diese App
 toggle-on = AN
 toggle-off = AUS
 
 ## About
 about-heading = Über
 about-version = Version { $version }
+about-whats-new = Neuigkeiten ↗
+about-whats-new-label = Neuigkeiten (öffnet in einem neuen Tab)
+about-source = Quellcode auf GitHub ↗
+about-source-label = Quellcode auf GitHub (öffnet in einem neuen Tab)
+about-privacy-heading = Datenschutz
 about-credits-heading = Nachweise
 about-credit-line = { $name }, { $licence }
 # The credit for this game's own engine and app.

@@ -19,8 +19,10 @@ The workflow (`.github/workflows/deploy.yml`) runs only by hand: Actions → dep
 workflow, choosing `main` (owner decision, 2026-11-29). A push never deploys. Its jobs run in
 this order:
 
-1. **Read the deployment settings** checks which secrets and variables are set. Nothing is
-   deployed that isn't configured, so the workflow stays green on a fresh fork.
+1. **Read the deployment settings** first checks that the changelog's latest version is the app's
+   version (`node scripts/check-changelog.mjs`), and stops the deploy before anything deploys if
+   it isn't. It then checks which secrets and variables are set. Nothing is deployed that isn't
+   configured, so the workflow stays green on a fresh fork.
 2. **Referee to Cloudflare staging** deploys the staging Worker, then runs the smoke test
    (`scripts/smoke.mjs`) against it.
 3. **Referee to Cloudflare production** runs only if staging passed. It waits for your approval
@@ -34,6 +36,20 @@ The two referee jobs run only when both Cloudflare secrets and the `APP_ORIGINS`
 referee and is published only if that deploy succeeded, so the site never goes live ahead of the
 referee it talks to. If staging fails or you reject the production deploy, the site isn't updated
 either. When the referee isn't configured, the two web jobs run on their own.
+
+### Releasing a new version
+
+The app's version, which About shows, is the `version` in `app/apps/web/package.json`; the
+engine and protocol versions are separate and change only for their own reasons. The deploy
+fails at its first step unless the changelog's latest version is the app's version, so to
+release:
+
+1. Add the new version's section to `CHANGELOG.md`, under `## [Unreleased]`, as
+   `## [x.y.z] - YYYY-MM-DD`, moving in what was listed as unreleased.
+2. Bump the app's version to the same `x.y.z`.
+3. Check both from the repository root with `node scripts/check-changelog.mjs`, then run the
+   deploy. The `app` workflow's `check` job runs the same check on every push and pull request that changes the app, the scripts or the
+   changelog.
 
 ## 1. Cloudflare
 

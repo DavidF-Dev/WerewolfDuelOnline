@@ -15,9 +15,9 @@ repository's name.
 | Referee         | Cloudflare Worker `wwd-referee`: `https://wwd-referee.davidfdev.workers.dev`                 |
 | Staging referee | Cloudflare Worker `wwd-referee-staging`: `https://wwd-referee-staging.davidfdev.workers.dev` |
 
-The workflow (`.github/workflows/deploy.yml`) runs on every push to `main`, except a push that
-changes only `docs/` or Markdown files, and on demand (Actions → deploy → Run workflow). Its
-jobs run in this order:
+The workflow (`.github/workflows/deploy.yml`) runs only by hand: Actions → deploy → Run
+workflow, choosing `main` (owner decision, 2026-11-29). A push never deploys. Its jobs run in
+this order:
 
 1. **Read the deployment settings** checks which secrets and variables are set. Nothing is
    deployed that isn't configured, so the workflow stays green on a fresh fork.
@@ -116,8 +116,8 @@ Whether required reviewers are available depends on your GitHub plan and on whet
 repository is public; see GitHub's documentation on deployment environments. **Without required
 reviewers, production deploys straight after staging passes its smoke test.**
 
-Each push to `main` asks for a production approval. Approve the runs you want to ship, and reject
-the rest.
+Each run you start still asks for a production approval before it changes production; that
+guards against starting a run on the wrong branch.
 
 ## 4. GitHub Pages
 
@@ -138,7 +138,7 @@ BASE_PATH=/<repo> VITE_REFEREE_URL=https://wwd-referee.davidfdev.workers.dev pnp
 
 ## 5. The first deploy
 
-1. Push to `main`, or run the workflow from the Actions tab.
+1. Run the workflow from the Actions tab (Actions → deploy → Run workflow, on `main`).
 2. Watch the run:
    - **Read the deployment settings** prints a notice if something isn't set yet.
    - **Referee to Cloudflare staging** ends with `Smoke test passed for https://wwd-referee-staging.davidfdev.workers.dev`.

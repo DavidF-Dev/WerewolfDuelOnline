@@ -1,11 +1,7 @@
 name: deploy
 
+# Deploys only when run by hand (Actions → deploy → Run workflow), never on a push.
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
   workflow_dispatch:
 
 permissions: {}

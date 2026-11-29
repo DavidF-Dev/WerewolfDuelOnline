@@ -59,16 +59,56 @@
     await Promise.all(loads);
   }
 
+  /** How long one settling wait may take before the entry is shown anyway, with a warning. */
+  const SETTLE_LIMIT_MS = 3000;
+
+  /** Resolves when `wait` does or after `SETTLE_LIMIT_MS`, warning with `what()` in the second case. */
+  async function bounded(wait: Promise<unknown>, what: () => string): Promise<void> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const limit = new Promise<'late'>((resolve) => {
+      timer = setTimeout(() => resolve('late'), SETTLE_LIMIT_MS);
+    });
+    const outcome = await Promise.race([wait.then(() => 'done' as const), limit]);
+    clearTimeout(timer);
+    if (outcome === 'late') console.warn(`gallery: gave up waiting for ${what()}`);
+  }
+
   /** Two animation frames, by when the screen has drawn what it loaded. */
   const frames = (): Promise<void> =>
-    new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    bounded(
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve(null))),
+      ),
+      () => 'two animation frames',
+    );
 
   /** Waits for the transitions and animations that end, such as a chosen card rising. */
   async function settled(): Promise<void> {
     const ending = (document.getAnimations?.() ?? []).filter(
       (animation) => animation.effect?.getComputedTiming().endTime !== Infinity,
     );
-    await Promise.all(ending.map((animation) => animation.finished.catch(() => undefined)));
+    await bounded(
+      Promise.all(ending.map((animation) => animation.finished.catch(() => undefined))),
+      () =>
+        `animations: ${ending
+          .filter((animation) => animation.playState !== 'finished')
+          .map(describeAnimation)
+          .join(', ')}`,
+    );
+  }
+
+  /** A short label for an animation: its name or transitioned property, and its target. */
+  function describeAnimation(animation: Animation): string {
+    const name =
+      'transitionProperty' in animation
+        ? String(animation.transitionProperty)
+        : 'animationName' in animation
+          ? String(animation.animationName)
+          : animation.id || 'animation';
+    const target = (animation.effect as KeyframeEffect | null)?.target;
+    const where =
+      target instanceof Element ? `${target.tagName.toLowerCase()}.${target.className}` : '?';
+    return `${name} (${animation.playState}) on ${where}`;
   }
 
   onMount(() => {

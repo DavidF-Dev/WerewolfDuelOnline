@@ -186,7 +186,7 @@ Deine Hand:
   Das Kreuz behalten
   Ein Kreuz ausgeben und angreifen
 > Das Kreuz behalten
-Spieler 1 greift nicht an: Das Kreuz wurde nicht ausgegeben.
+Spieler 1 greift nicht an: Das Kreuz wurde behalten.
 Spieler 2 ist mit dem Jungwolf am Zug.
 Spieler 2 erhält 1 Sanduhr.
 Der Angriff von Spieler 2 mit dem Jungwolf geht daneben.
@@ -660,7 +660,7 @@ Deine Hand:
   Das Kreuz behalten
   Ein Kreuz ausgeben und angreifen
 > Das Kreuz behalten
-Spieler 2 greift nicht an: Das Kreuz wurde nicht ausgegeben.
+Spieler 2 greift nicht an: Das Kreuz wurde behalten.
 Spieler 1 ist mit der Wolfsschönheit am Zug.
 Spieler 1 erhält 1 Reißzahn.
 Der Angriff von Spieler 1 mit der Wolfsschönheit geht daneben.
@@ -1075,7 +1075,7 @@ Deine Hand:
   Das Kreuz behalten
   Ein Kreuz ausgeben und angreifen
 > Das Kreuz behalten
-Spieler 1 greift nicht an: Das Kreuz wurde nicht ausgegeben.
+Spieler 1 greift nicht an: Das Kreuz wurde behalten.
 Spieler 2 ist mit der Wolfsschönheit am Zug.
 Spieler 2 erhält 1 Reißzahn.
 Der Angriff von Spieler 2 mit der Wolfsschönheit geht daneben.
@@ -1112,7 +1112,7 @@ Deine Hand:
   Das Kreuz behalten
   Ein Kreuz ausgeben und angreifen
 > Das Kreuz behalten
-Spieler 2 greift nicht an: Das Kreuz wurde nicht ausgegeben.
+Spieler 2 greift nicht an: Das Kreuz wurde behalten.
 Spieler 1 ist mit der Wolfsschönheit am Zug.
 Spieler 1 erhält 1 Reißzahn.
 Der Angriff von Spieler 1 mit der Wolfsschönheit geht daneben.
@@ -1183,7 +1183,7 @@ Deine Hand:
   Das Kreuz behalten
   Ein Kreuz ausgeben und angreifen
 > Das Kreuz behalten
-Spieler 2 greift nicht an: Das Kreuz wurde nicht ausgegeben.
+Spieler 2 greift nicht an: Das Kreuz wurde behalten.
 Spieler 1 ist mit dem Werwolfkönig am Zug.
 Der Angriff von Spieler 1 mit dem Werwolfkönig geht daneben.
 Runde 6 endet. Spieler 1 bekommt das Abzeichen.
@@ -1242,7 +1242,7 @@ Deine Hand:
   Das Kreuz behalten
   Ein Kreuz ausgeben und angreifen
 > Das Kreuz behalten
-Spieler 1 greift nicht an: Das Kreuz wurde nicht ausgegeben.
+Spieler 1 greift nicht an: Das Kreuz wurde behalten.
 Spieler 2 ist mit dem Werwolfkönig am Zug.
 Spieler 2 greift nicht an: Für die weiteren Ziele fehlen Reißzähne.
 Runde 1 endet. Spieler 2 bekommt das Abzeichen.
@@ -1279,7 +1279,7 @@ Deine Hand:
   Das Kreuz behalten
   Ein Kreuz ausgeben und angreifen
 > Das Kreuz behalten
-Spieler 2 greift nicht an: Das Kreuz wurde nicht ausgegeben.
+Spieler 2 greift nicht an: Das Kreuz wurde behalten.
 Spieler 1 ist mit dem Werwolfkönig am Zug.
 Spieler 1 greift nicht an: Für die weiteren Ziele fehlen Reißzähne.
 Runde 2 endet. Spieler 1 bekommt das Abzeichen.
@@ -1553,7 +1553,7 @@ Deine Hand:
   Das Kreuz behalten
   Ein Kreuz ausgeben und angreifen
 > Das Kreuz behalten
-Spieler 1 greift nicht an: Das Kreuz wurde nicht ausgegeben.
+Spieler 1 greift nicht an: Das Kreuz wurde behalten.
 Spieler 2 ist mit dem Werwolfkönig am Zug.
 Spieler 2 greift nicht an: Für die weiteren Ziele fehlen Reißzähne.
 Runde 10 endet. Spieler 1 bekommt das Abzeichen.
@@ -1590,7 +1590,7 @@ Deine Hand:
   Das Kreuz behalten
   Ein Kreuz ausgeben und angreifen
 > Das Kreuz behalten
-Spieler 2 greift nicht an: Das Kreuz wurde nicht ausgegeben.
+Spieler 2 greift nicht an: Das Kreuz wurde behalten.
 Spieler 1 ist mit der Wolfsschönheit am Zug.
 Spieler 1 erhält 1 Reißzahn.
 Der Angriff von Spieler 1 mit der Wolfsschönheit geht daneben.

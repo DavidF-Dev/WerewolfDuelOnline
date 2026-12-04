@@ -3,7 +3,7 @@ import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { Game, defaultRulesConfig, replayTimeline } from '@wwd/engine';
 import { loadEngineForNode } from '@wwd/engine/test-support';
-import { createLocaliser, loadLocale, LOCALES } from '@wwd/client-core';
+import { createLocaliser, eventContext, loadLocale, LOCALES } from '@wwd/client-core';
 import { optionValue } from './args.mjs';
 
 /** The language the logs are written in. */
@@ -144,14 +144,15 @@ function transcript(l, game, number, view) {
     `Seed \`${seedHex(GAMES[number - 1].seed)}\`. Shows ${scenarios.join(', ')}.`,
     '',
   ];
-  for (const event of events) {
+  const numbered = events.map((event, seq) => [seq, event]);
+  for (const [seq, event] of numbered) {
     if ('round_started' in event.kind) {
       lines.push('', `## Round ${event.kind.round_started.round}`, '');
     }
     const parts =
       'game_started' in event.kind
         ? [{ text: l.t('log-game-started') }]
-        : l.richEvent(event, view.perspective);
+        : l.richEvent(event, view.perspective, eventContext(numbered, seq));
     lines.push(`- ${markdown(parts)}`);
   }
   return `${lines.join('\n')}\n`;

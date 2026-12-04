@@ -22,15 +22,21 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
   import type { Command, Seat } from '@wwd/engine';
-  import { richMessage, type Localiser, type RichPart } from '@wwd/client-core';
+  import {
+    eventContext,
+    hunterOutlook,
+    richMessage,
+    type Localiser,
+    type RichPart,
+  } from '@wwd/client-core';
   import Label from '../kit/Label.svelte';
   import Panel from '../kit/Panel.svelte';
   import RichText from '../kit/RichText.svelte';
   import MarkerIcon from '../components/MarkerIcon.svelte';
-  import { commandLabel, logParts } from '../text.js';
+  import { commandLabel, hunterHint, hunterQuestionArgs, logParts } from '../text.js';
   import Button from '../components/Button.svelte';
   import RoundSummary from './RoundSummary.svelte';
-  import { handPrimary } from './primary.svelte.js';
+  import { handInstruction, handPrimary } from './primary.svelte.js';
   import { tableSettings } from './table-settings.js';
   import { roundReveal, showdownSteps, type SequencedEvent } from './showdown.js';
 
@@ -54,6 +60,8 @@
     onStepsShown?: (shown: number) => void;
     /** Told whether the earlier results are collapsed for want of room, whenever that changes. */
     onTight?: (tight: boolean) => void;
+    /** The opponent's Health, which the rule reminder at the Hunter's choice weighs. */
+    opponentHealth?: number | null;
   }
 
   let {
@@ -69,6 +77,7 @@
     startAt = 1,
     onStepsShown,
     onTight,
+    opponentHealth = null,
   }: Props = $props();
   const uid = $props.id();
 
@@ -163,9 +172,9 @@
     return steps.slice(0, listed).flatMap((step, i): Item[] => [
       {
         key: `step-${step[0]![0]}`,
-        parts: step.flatMap(([, event], j) => [
+        parts: step.flatMap(([seq, event], j) => [
           ...(j > 0 ? [{ text: ' ' }] : []),
-          ...logParts(l, event, seat),
+          ...logParts(l, event, seat, eventContext(events, seq)),
         ]),
         badge: badgeOf(step),
         out: false,
@@ -189,6 +198,29 @@
     legal.filter(
       (cmd): cmd is HunterCommand => typeof cmd === 'object' && 'hunter_spend_cross' in cmd,
     ),
+  );
+
+  /** What the Hunter's attack would do, while its owner is asked. */
+  const outlook = $derived(hunter.length > 0 ? hunterOutlook(events, seat) : null);
+  const asking = $derived(caughtUp && hunter.length > 0);
+  const question = $derived(
+    outlook?.wouldHit === true
+      ? richMessage(l, 'phase-hunter-choice-hit', hunterQuestionArgs(outlook.character), {
+          hunter: 'character',
+          character: 'character',
+        })
+      : null,
+  );
+  // Shown with the question only; otherwise the phase bar gives the rule.
+  const hint = $derived(
+    settings.rulesHints && opponentHealth !== null && question !== null
+      ? hunterHint(l, outlook, opponentHealth)
+      : null,
+  );
+  // The phase bar asks the question with the names marked out; the prompt shows the rule itself.
+  handInstruction(
+    () => hunterQuestion,
+    () => asking && question !== null,
   );
 
   let sentFor = $state.raw<{ legal: Command[]; errorCount: number } | null>(null);
@@ -241,6 +273,8 @@
   }
 </script>
 
+{#snippet hunterQuestion()}<RichText parts={question ?? []} />{/snippet}
+
 {#snippet nextButton()}
   <Button
     data-testid="showdown-next"
@@ -274,7 +308,7 @@
   {#if speed === 'step' && !caughtUp && !hosted}
     {@render nextButton()}
   {/if}
-  {#if caughtUp && hunter.length > 0}
+  {#if asking}
     <Panel tight role="group" aria-labelledby="{uid}-hunter" data-testid="hunter-prompt">
       <Label as="h3" id="{uid}-hunter">{l.t('showdown-hunter-heading')}</Label>
       <div class="choices">
@@ -289,6 +323,7 @@
           >
         {/each}
       </div>
+      {#if hint !== null}<p class="note" data-testid="hunter-hint">{hint}</p>{/if}
     </Panel>
   {/if}
   {#if endedRound !== null}

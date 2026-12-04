@@ -7,7 +7,7 @@
     type Seat,
     type TimelineStep,
   } from '@wwd/engine';
-  import type { Localiser } from '@wwd/client-core';
+  import { eventContext, type Localiser } from '@wwd/client-core';
   import CharacterCard from '../components/CharacterCard.svelte';
   import Screen from '../components/Screen.svelte';
   import UnofficialNotice from '../components/UnofficialNotice.svelte';
@@ -132,7 +132,9 @@
     stepEvents.length === 0
       ? ''
       : l.t('replay-step-events', {
-          events: stepEvents.map(([, event]) => logLine(l, event, seat)).join(' '),
+          events: stepEvents
+            .map(([seq, event]) => logLine(l, event, seat, eventContext(events, seq)))
+            .join(' '),
         }),
   );
 
@@ -356,7 +358,7 @@
             {:else if logged.length > 0}
               <ol class="log">
                 {#each logged as [seq, event] (seq)}
-                  <li><RichText parts={logParts(l, event, seat)} /></li>
+                  <li><RichText parts={logParts(l, event, seat, eventContext(events, seq))} /></li>
                 {/each}
               </ol>
             {:else if step.command === null}

@@ -5,7 +5,7 @@
   import type { CardState } from '../components/CardButton.svelte';
   import TargetCard from '../components/TargetCard.svelte';
   import Panel from '../kit/Panel.svelte';
-  import { laidOutColumns, roving } from '../kit/roving.js';
+  import { roving } from '../kit/roving.js';
   import { shownTargets } from './targets.js';
 
   interface Props {
@@ -45,8 +45,7 @@
   <ul
     class={['grid', { compact }]}
     aria-labelledby="{uid}-title"
-    {@attach (list) =>
-      roving(list, { items: '.hit', columns: () => laidOutColumns(list.children) })}
+    {@attach (list) => roving(list, { items: '.hit', vertical: 'nearest' })}
   >
     {#each cards as card (targetId(card))}
       {@const drawn = shown(card)}
@@ -76,18 +75,15 @@
     margin: 0 0 2px 4px;
   }
 
-  /* Three to a row, drawn 5 % larger, or as many as fit when larger text makes the cards wider. */
+  /* As many to a row as fit, drawn 5 % larger, with a shorter last row centred under the rest. */
   .grid {
     --zoom: 1.05;
-    --column: calc(var(--zoom) * var(--card-target-width));
-    display: grid;
-    --column-gap: 6px;
-    gap: 2px var(--column-gap);
-    grid-template-columns: repeat(auto-fill, var(--column));
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 6px;
     justify-content: center;
     list-style: none;
     margin: 0 auto;
-    max-width: calc(3 * var(--column) + 2 * var(--column-gap));
     padding: 0;
     width: 100%;
   }
@@ -98,6 +94,7 @@
 
   .grid li {
     display: flex;
+    flex: none;
     margin: 0;
     zoom: var(--zoom);
   }

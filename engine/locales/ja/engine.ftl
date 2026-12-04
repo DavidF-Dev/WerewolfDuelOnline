@@ -54,7 +54,10 @@ marker-hourglass-count = { $n ->
 ## Why an attack was not made
 # `cross` and `fangs` hold the marker names. Each reason ends a clause followed by "ため".
 forfeit-no-cross = 使える{ $cross }がない
-forfeit-declined = { $cross }を使わなかった
+forfeit-declined = { $cross }を残した
+forfeit-declined-would-miss = { $count ->
+       *[other] { $cross }を使ってもどの対象にも命中しない
+    }
 forfeit-cannot-pay-fangs = 追加の対象に払う{ $fangs }が足りない
 forfeit-no-targets = キャラクターを対象にしていない
 

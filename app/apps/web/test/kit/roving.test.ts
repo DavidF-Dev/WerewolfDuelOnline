@@ -194,3 +194,91 @@ describe('focusByApp', () => {
     expect(focusedByApp()).toBe(false);
   });
 });
+
+/**
+ * Buttons laid out in centred rows of the given lengths, 61 px wide every 67 px and 84 px tall
+ * every 86 px, with roving on them; `faded` items are drawn at 90 % about their centres.
+ */
+function rows(lengths: number[], faded: number[] = []) {
+  const widest = Math.max(...lengths);
+  const node = document.createElement('ul');
+  const items: HTMLElement[] = [];
+  lengths.forEach((length, row) => {
+    const indent = ((widest - length) * 67) / 2;
+    for (let column = 0; column < length; column++) {
+      const button = document.createElement('button');
+      button.className = 'item';
+      const scale = faded.includes(items.length) ? 0.9 : 1;
+      const [x, y] = [indent + column * 67, row * 86];
+      button.getBoundingClientRect = () =>
+        new DOMRect(x + (61 * (1 - scale)) / 2, y + (84 * (1 - scale)) / 2, 61 * scale, 84 * scale);
+      items.push(button);
+      node.append(button);
+    }
+  });
+  document.body.append(node);
+  stop = roving(node, { items: '.item', vertical: 'nearest' });
+  return items;
+}
+
+describe('roving by the nearest item across', () => {
+  it('goes down to the centred card of a short last row from every card above it', () => {
+    const items = rows([4, 1]);
+    for (const from of [0, 1, 2, 3]) {
+      items[from]!.focus();
+      expect(press('ArrowDown').defaultPrevented, `down from ${from}`).toBe(true);
+      expect(document.activeElement, `down from ${from}`).toBe(items[4]);
+    }
+  });
+
+  it('goes up to the nearer card above, the earlier on a tie', () => {
+    const items = rows([4, 1]);
+    items[4]!.focus();
+    press('ArrowUp');
+    expect(document.activeElement).toBe(items[1]);
+    const wide = rows([3, 2]);
+    wide[3]!.focus();
+    press('ArrowUp');
+    expect(document.activeElement, 'left of the middle').toBe(wide[0]);
+    wide[4]!.focus();
+    press('ArrowUp');
+    expect(document.activeElement, 'right of the middle').toBe(wide[1]);
+  });
+
+  it('moves straight down between full rows', () => {
+    const items = rows([4, 4, 2]);
+    items[2]!.focus();
+    press('ArrowDown');
+    expect(document.activeElement).toBe(items[6]);
+    press('ArrowDown');
+    expect(document.activeElement, 'the one of the last two right below').toBe(items[9]);
+    items[3]!.focus();
+    press('ArrowDown');
+    press('ArrowDown');
+    expect(document.activeElement, 'the nearer of the last two').toBe(items[9]);
+    press('ArrowUp');
+    expect(document.activeElement, 'the card right above').toBe(items[6]);
+  });
+
+  it('keeps a card drawn smaller about its centre in its row', () => {
+    const items = rows([4, 1], [1, 4]);
+    items[1]!.focus();
+    press('ArrowDown');
+    expect(document.activeElement).toBe(items[4]);
+    press('ArrowUp');
+    expect(document.activeElement).toBe(items[1]);
+  });
+
+  it('leaves Up on the first row and Down on the last to the page, and moves across as before', () => {
+    const items = rows([4, 1]);
+    items[2]!.focus();
+    expect(press('ArrowUp').defaultPrevented).toBe(false);
+    press('ArrowRight');
+    expect(document.activeElement).toBe(items[3]);
+    press('ArrowRight');
+    expect(document.activeElement, 'the row wraps on to the next').toBe(items[4]);
+    expect(press('ArrowDown').defaultPrevented).toBe(false);
+    press('Home');
+    expect(document.activeElement).toBe(items[0]);
+  });
+});

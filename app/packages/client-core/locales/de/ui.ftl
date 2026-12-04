@@ -153,7 +153,7 @@ rules-fine-points-potion = Der { $potion } kann jeden Charakter nennen, der dir 
 rules-fine-points-wolf-king-title = { CHARACTER($wolfKing) } und { $fangs }
 rules-fine-points-wolf-king = Als Ziele kann { CHARACTER($wolfKing, article: "def") } beliebig viele Menschen wählen. Jeder Mensch nach dem ersten kostet 1 { $fang }, zu zahlen, wenn { CHARACTER($wolfKing, article: "def") } dran ist. Kannst du nicht für alle zahlen, zahlst du nichts, und er greift nicht an. Der Narr kostet nichts.
 rules-fine-points-hunter-title = { CHARACTER($hunter) } und { $cross }
-rules-fine-points-hunter = Ist { CHARACTER($hunter, article: "def") } dran, entscheidest du, ob du 1 { $cross } ausgibst. Nur dann greift er bis zu 2 Werwölfe an; ohne { $cross } kann er nicht angreifen. Behältst du das { $cross }, rückt der Sieg mit 4 näher.
+rules-fine-points-hunter = Ist { CHARACTER($hunter, article: "def") } dran, entscheidest du, ob du 1 { $cross } ausgibst. Nur dann greift er bis zu 2 Werwölfe an; ohne { $cross } kann er nicht angreifen. Behältst du das { $cross }, rückt der Sieg mit 4 näher. Kann keines seiner Ziele treffen, behältst du das { $cross } automatisch, ohne gefragt zu werden.
 rules-fine-points-hand-title = Karten auf deiner Hand
 rules-fine-points-hand = Eine Karte, die dir ausgeteilt wurde, kann nicht der Charakter sein, den dein Gegenüber spielt. Dein Plan kann sie also nicht als Ziel wählen, und das Spiel bietet sie nicht an. Angeboten werden dir die Charaktere, die du nicht bekommen hast, und der Narr. Darunter sind die Karten deines Gegenübers, aber auch die beiseitegelegte Karte, also ist jedes Ziel geraten.
 rules-fine-points-fool-title = Der Narr
@@ -477,6 +477,7 @@ phase-plan = Wähle einen Charakter und seine Ziele, dann versiegle deinen Plan.
 phase-reveal-hourglass = Wähle, wie viele Sanduhren du auf deinen Charakter setzt.
 phase-reveal-potion = Wähle eine Karte als Ziel für den Trank.
 phase-hunter-choice = Dein Jäger ist am Zug: Gibst du ein Kreuz aus, um anzugreifen?
+phase-hunter-choice-hit = Dein { CHARACTER($hunter) } wird { CHARACTER($character, case: "acc", article: "def") } deines Gegenübers treffen. Gibst du ein Kreuz aus, um anzugreifen?
 phase-round-over = Die Runde ist vorbei.
 phase-final-showdown = Die Ergebnisse der letzten Runde stehen fest.
 phase-waiting = Warte auf dein Gegenüber.
@@ -581,7 +582,9 @@ describe-button = Tisch beschreiben
 hint-plan = Dein Gegenüber sieht, wie viele Zielkarten du wählst, aber nicht welche.
 hint-place-hourglasses = Jede Sanduhr, die du setzt, senkt die Initiative deines Charakters um 1.
 hint-choose-potion-target = Hat dein Gegenüber die Karte gespielt, die du nennst, ist sie ausgeschaltet, bevor irgendetwas anderes passiert.
-hint-hunter-choice = Ohne ein Kreuz auszugeben, greift dein Jäger nicht an.
+hint-hunter-choice-ask = Ohne ein Kreuz auszugeben, greift dein Jäger nicht an.
+hint-hunter-choice = Ein Angriff kostet dein Gegenüber { $n } Leben. Behältst du das Kreuz, rückt der Sieg mit 4 näher.
+hint-hunter-choice-wins = Ein Angriff gewinnt das Spiel. Behältst du das Kreuz, rückt der Sieg mit 4 näher.
 hint-next-round = In der nächsten Runde geht das Abzeichen an den anderen Spieler.
 
 ## Table description

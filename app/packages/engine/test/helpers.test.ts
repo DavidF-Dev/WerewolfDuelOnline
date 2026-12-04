@@ -3,6 +3,7 @@ import {
   EngineError,
   Game,
   abilitySummary,
+  attackWouldHit,
   contentHash,
   verifyReplay,
   defaultRulesConfig,
@@ -12,7 +13,7 @@ import {
   validatePlan,
 } from '../src/index.js';
 import { readFileSync } from 'node:fs';
-import type { Replay } from '../src/index.js';
+import type { Plan, Replay } from '../src/index.js';
 import { loadEngineForNode } from '../src/test-support.js';
 
 const SEED = '01'.repeat(32);
@@ -113,6 +114,16 @@ describe('UI helpers', () => {
     if (revealed === undefined || !('plans_revealed' in revealed)) throw new Error('no reveal');
     expect(showdownOrder(game.view('spectator'))).toEqual(revealed.plans_revealed.order);
     game.dispose();
+  });
+
+  it('attackWouldHit names a hit only on a character still to act and not eliminated', () => {
+    const plans = [
+      { character: 'hunter', targets: [{ character: 'wolfen' }, 'fool'] },
+      { character: 'wolfen', targets: [{ character: 'seer' }] },
+    ] as const satisfies readonly [Plan, Plan];
+    expect(attackWouldHit(plans, ['p0', 'p1'], 'p0', false)).toBe(true);
+    expect(attackWouldHit(plans, ['p0', 'p1'], 'p0', true)).toBe(false);
+    expect(attackWouldHit(plans, ['p1', 'p0'], 'p0', false)).toBe(false);
   });
 
   it('contentHash matches the BLAKE3 test vector', () => {

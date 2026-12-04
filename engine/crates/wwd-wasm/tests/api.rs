@@ -212,3 +212,29 @@ fn ability_summary_serialises_for_the_card_icons() {
         })
     );
 }
+
+#[test]
+fn attack_would_hit_reads_the_revealed_plans() {
+    use wwd_core::{Character, Plan, TargetCard};
+
+    let plans: [Plan; 2] = serde_json::from_value(serde_json::json!([
+        { "character": "hunter", "targets": [{ "character": "wolfen" }, "fool"] },
+        { "character": "wolfen", "targets": [{ "character": "seer" }] },
+    ]))
+    .unwrap();
+    assert_eq!(plans[0].targets.len(), 2);
+    assert!(
+        plans[0]
+            .targets
+            .contains(&TargetCard::Character(Character::Wolfen))
+    );
+    let order = [Seat::P0, Seat::P1];
+    assert!(api::attack_would_hit(&plans, order, Seat::P0, false));
+    assert!(!api::attack_would_hit(&plans, order, Seat::P0, true));
+    assert!(!api::attack_would_hit(
+        &plans,
+        [Seat::P1, Seat::P0],
+        Seat::P0,
+        false
+    ));
+}

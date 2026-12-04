@@ -597,6 +597,9 @@
                   onStepsShown={(shown) => (stepsShown = { round: roundKey, shown })}
                   startAt={reportedShown}
                   onTight={(tight) => (showdownTight = tight)}
+                  opponentHealth={opponentSeat === null
+                    ? null
+                    : view.players[index(opponentSeat)].health}
                 />
               {/key}
             {/if}

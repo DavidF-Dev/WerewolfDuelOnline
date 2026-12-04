@@ -164,14 +164,15 @@ test('every screen passes axe in each theme', async ({ browser }) => {
   await guest.getByRole('alertdialog').getByTestId('confirm-yes').click();
   await perform(host, await offered(host, isPlan));
 
-  // Reveal: each seat places Hourglasses in turn.
-  for (let placed = 0; placed < 2; placed += 1) {
-    await expect
-      .poll(async () => {
-        const offers = await Promise.all([host, guest].map(legalOf));
-        return offers.some((legal) => legal.some(placesHourglasses));
-      })
-      .toBe(true);
+  // Reveal: each seat places Hourglasses in turn; a seat holding none places 0 by itself.
+  const revealed = async (): Promise<boolean> => (await snapshot(host)).plansRevealed > 0;
+  const placing = async (): Promise<boolean> => {
+    const offers = await Promise.all([host, guest].map(legalOf));
+    return offers.some((legal) => legal.some(placesHourglasses));
+  };
+  while (!(await revealed())) {
+    await expect.poll(async () => (await revealed()) || (await placing())).toBe(true);
+    if (!(await placing())) continue;
     const page = (await legalOf(host)).some(placesHourglasses) ? host : guest;
     await expectAccessible(page, 'Table, reveal');
     await perform(page, await offered(page, placesHourglasses));

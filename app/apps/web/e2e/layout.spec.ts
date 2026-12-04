@@ -300,6 +300,19 @@ const measurePlan = (page: Page) =>
         document.querySelectorAll('[data-testid="plan-targets"] li[data-card]'),
         (card) => Math.round(box(card).top),
       ),
+      targetBoxes: Array.from(
+        document.querySelectorAll('[data-testid="plan-targets"] li[data-card]'),
+        (card) => ({ left: box(card).left, right: box(card).right }),
+      ),
+      targetList: (() => {
+        const list = document.querySelector('[data-testid="plan-targets"] ul')!;
+        const style = getComputedStyle(list);
+        return {
+          left: box(list).left + parseFloat(style.paddingLeft),
+          right: box(list).right - parseFloat(style.paddingRight),
+          gap: parseFloat(style.columnGap),
+        };
+      })(),
       targetsBottom: box(document.querySelector('[data-testid="plan-targets"]')!).bottom,
       hand: frames.map((frame) => ({
         top: box(frame).top,
@@ -312,7 +325,7 @@ const measurePlan = (page: Page) =>
     };
   });
 
-test('the plan shows the targets not in the hand three to a row, the hand along the bottom and no large card', async ({
+test('the plan shows the targets not in the hand filling each row, the hand along the bottom and no large card', async ({
   page,
 }, info) => {
   test.skip(info.project.name !== 'desktop', 'the gallery is measured at fixed sizes');
@@ -323,11 +336,27 @@ test('the plan shows the targets not in the hand three to a row, the hand along 
     const m = await measurePlan(page);
     const rows = [...new Set(m.targetRows)];
     expect(m.targetRows, `${where}: the targets not in the hand`).toHaveLength(9 - m.hand.length);
-    expect(rows, `${where}: two rows of targets`).toHaveLength(2);
-    expect(
-      m.targetRows.filter((top) => top === rows[0]),
-      `${where}: three on top`,
-    ).toHaveLength(3);
+    const inRow = (top: number) => m.targetBoxes.filter((_, i) => m.targetRows[i] === top);
+    const first = inRow(rows[0]!);
+    for (const top of rows.slice(0, -1)) {
+      expect(inRow(top), `${where}: every row but the last is full`).toHaveLength(first.length);
+    }
+    if (rows.length > 1) {
+      const width = first.at(-1)!.right - first[0]!.left;
+      const card = first[0]!.right - first[0]!.left;
+      expect(
+        width + m.targetList.gap + card,
+        `${where}: no more fit in the first row`,
+      ).toBeGreaterThan(m.targetList.right - m.targetList.left);
+    }
+    const middle = (m.targetList.left + m.targetList.right) / 2;
+    for (const top of rows) {
+      const row = inRow(top);
+      expect(
+        Math.abs((row[0]!.left + row.at(-1)!.right) / 2 - middle),
+        `${where}: each row is centred`,
+      ).toBeLessThanOrEqual(1);
+    }
     for (const card of m.hand) {
       expect(card.bottom, `${where}: the hand sits above my strip`).toBeLessThanOrEqual(
         m.myStripTop,

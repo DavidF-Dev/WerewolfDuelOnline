@@ -155,7 +155,11 @@ marker-hourglass-count = { $n ->
 ## Why an attack was not made
 # `cross` and `fangs` hold the marker names.
 forfeit-no-cross = Es gibt kein { $cross } zum Ausgeben
-forfeit-declined = Das { $cross } wurde nicht ausgegeben
+forfeit-declined = Das { $cross } wurde behalten
+forfeit-declined-would-miss = { $count ->
+        [one] Sein Ziel würde ins Leere gehen
+       *[other] Seine Ziele würden ins Leere gehen
+    }, also bleibt das { $cross } erhalten
 forfeit-cannot-pay-fangs = Für die weiteren Ziele fehlen { $fangs }
 forfeit-no-targets = Unter den Zielen ist kein Charakter
 

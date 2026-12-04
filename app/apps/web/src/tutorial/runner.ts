@@ -97,7 +97,12 @@ export async function openTutorialTable(
     ...defaultRulesConfig(),
     badge_start: { seat: TUTORIAL_PLAYER_SEAT },
   });
-  const player = new GameClient({ room, ...helloName(opts.playerName) });
+  // Placing 0 Hourglasses is a step the tutorial teaches, so the player makes it.
+  const player = new GameClient({
+    room,
+    ...helloName(opts.playerName),
+    autoAnswer: { hunter: true, hourglasses: false },
+  });
   const opponent = new GameClient({ room, ...helloName(opts.opponentName) });
   const dispose = (): void => {
     player.dispose();

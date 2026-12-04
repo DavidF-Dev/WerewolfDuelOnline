@@ -5,8 +5,8 @@ mod common;
 use common::{assert_conserved, scenario};
 use wwd_core::Character::*;
 use wwd_core::{
-    Character, Command, Edit, Event, EventKind, ForfeitReason, Marker, Phase, PotionTarget,
-    RuleError, Seat, State, TargetCard, Visibility, apply, apply_edit,
+    Character, Command, Edit, Event, EventKind, ForfeitReason, Marker, Phase, Plan, PotionTarget,
+    RuleError, Seat, State, TargetCard, Visibility, apply, apply_edit, attack_would_hit,
 };
 
 fn c(character: Character) -> TargetCard {
@@ -812,4 +812,110 @@ fn potion_eliminated_knight_gains_no_hourglass() {
     );
     assert_eq!(state.player(Seat::P1).hourglass, hourglasses);
     assert_conserved(&state);
+}
+
+fn plan(character: Character, targets: &[TargetCard]) -> Plan {
+    Plan {
+        character,
+        targets: targets.iter().copied().collect(),
+    }
+}
+
+/// Whether P0's Hunter with `targets` would hit P1's `character`, with P0 resolving first.
+fn hunter_hits(targets: &[TargetCard], character: Character, potion_eliminated: bool) -> bool {
+    let plans = [plan(Hunter, targets), plan(character, &[c(Knight)])];
+    attack_would_hit(&plans, [Seat::P0, Seat::P1], Seat::P0, potion_eliminated)
+}
+
+#[test]
+fn hunter_would_hit_a_target_naming_the_opponents_character() {
+    assert!(hunter_hits(&[c(Wolfen)], Wolfen, false));
+}
+
+#[test]
+fn hunter_would_miss_when_no_target_names_the_opponents_character() {
+    assert!(!hunter_hits(&[c(WolfKing)], Wolfen, false));
+}
+
+#[test]
+fn hunter_would_miss_once_the_opponents_character_has_acted() {
+    let plans = [
+        plan(Hunter, &[c(Wolfen)]),
+        plan(Wolfen, &[TargetCard::Fool]),
+    ];
+    assert!(!attack_would_hit(
+        &plans,
+        [Seat::P1, Seat::P0],
+        Seat::P0,
+        false
+    ));
+    // The same plans with the seats the other way round: P1's Hunter resolves second.
+    let swapped = [plans[1].clone(), plans[0].clone()];
+    assert!(!attack_would_hit(
+        &swapped,
+        [Seat::P0, Seat::P1],
+        Seat::P1,
+        false
+    ));
+}
+
+#[test]
+fn hunter_would_miss_a_character_the_potion_eliminated() {
+    assert!(!hunter_hits(&[c(Wolfen)], Wolfen, true));
+}
+
+#[test]
+fn hunter_would_miss_with_the_fool_alone() {
+    assert!(!hunter_hits(&[TargetCard::Fool], Wolfen, false));
+    assert!(hunter_hits(&[c(Wolfen), TargetCard::Fool], Wolfen, false));
+}
+
+#[test]
+fn hunter_would_hit_with_either_of_two_targets() {
+    assert!(hunter_hits(&[c(Wolfen)], Wolfen, false));
+    assert!(hunter_hits(&[c(WolfKing), c(Wolfen)], Wolfen, false));
+    assert!(hunter_hits(&[c(WolfKing), c(Wolfen)], WolfKing, false));
+    assert!(!hunter_hits(&[c(WolfKing), c(Wolfen)], WolfBeauty, false));
+    assert!(!hunter_hits(&[c(WolfKing)], WolfBeauty, false));
+}
+
+/// The revealed plans and resolution order from `events`.
+fn revealed(events: &[Event]) -> ([Plan; 2], [Seat; 2]) {
+    events
+        .iter()
+        .find_map(|e| match &e.kind {
+            EventKind::PlansRevealed { plans, order, .. } => Some((plans.clone(), *order)),
+            _ => None,
+        })
+        .expect("the plans are revealed")
+}
+
+/// Spends the paused Hunter's Cross and reports whether its attack hit.
+fn spent_and_hit(state: &mut State) -> bool {
+    let events = hunter_choice(state, Seat::P0, true).unwrap();
+    kinds(&events)
+        .iter()
+        .any(|k| matches!(k, EventKind::AttackHit { seat: Seat::P0, .. }))
+}
+
+#[test]
+fn hunter_would_hit_agrees_with_the_showdown() {
+    let (mut state, events) = hunter_vs_wolf_beauty();
+    let (plans, order) = revealed(&events);
+    assert!(attack_would_hit(&plans, order, Seat::P0, false));
+    assert!(spent_and_hit(&mut state));
+
+    // The Wolf King places Hourglasses to resolve first, and misses the Hunter.
+    let mut state = humans_vs_wolves();
+    set_hourglass(&mut state, Seat::P1, 2);
+    let events = play(
+        &mut state,
+        (Hunter, &[c(Wolfen), c(WolfKing)]),
+        (WolfKing, &[c(Knight)]),
+        [0, 2],
+    );
+    assert_eq!(state.phase, Phase::HunterChoice { seat: Seat::P0 });
+    let (plans, order) = revealed(&events);
+    assert!(!attack_would_hit(&plans, order, Seat::P0, false));
+    assert!(!spent_and_hit(&mut state));
 }

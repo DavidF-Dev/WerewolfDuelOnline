@@ -5,7 +5,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/sve
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { replayTimeline, verifyReplay, type Replay as ReplayRecord } from '@wwd/engine';
-import { createLocaliser } from '@wwd/client-core';
+import { createLocaliser, eventContext } from '@wwd/client-core';
 import { resetDeviceStore, setDeviceStore } from '../../src/device-store.js';
 import History from '../../src/screens/History.svelte';
 import Replay from '../../src/screens/Replay.svelte';
@@ -64,10 +64,17 @@ describe('Replay', () => {
     const status = screen.getByTestId('replay-announcement');
     expect(status.getAttribute('role')).toBe('status');
     expect(screen.getByTestId('replay-position').getAttribute('role')).toBeNull();
+    const numbered = steps
+      .flatMap((step) => step.events)
+      .map((event, seq) => [seq, event] as const);
     let checked = 0;
+    let seen = steps[0]!.events.length;
     for (let i = 1; i < steps.length; i++) {
       await fireEvent.keyDown(document.body, { key: 'ArrowRight' });
-      const lines = steps[i]!.events.map((event) => logLine(localiser, event, 'p0'));
+      const lines = steps[i]!.events.map((event, j) =>
+        logLine(localiser, event, 'p0', eventContext(numbered, seen + j)),
+      );
+      seen += steps[i]!.events.length;
       expect(status.textContent?.trim(), `step ${i + 1}`).toBe(
         lines.length === 0 ? position() : `${position()}. ${lines.join(' ')}`,
       );

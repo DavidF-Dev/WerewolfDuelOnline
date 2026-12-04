@@ -57,7 +57,12 @@ marker-hourglass-count = { $n ->
 ## Why an attack was not made
 # `cross` and `fangs` hold the marker names.
 forfeit-no-cross = there is no { $cross } to spend
-forfeit-declined = the { $cross } was not spent
+forfeit-declined = the { $cross } was kept
+# The Cross kept for the Hunter's owner because none of its `count` target cards could hit.
+forfeit-declined-would-miss = { $count ->
+        [one] its target would miss
+       *[other] its targets would miss
+    }, so the { $cross } is kept
 forfeit-cannot-pay-fangs = there are not enough { $fangs } for the extra targets
 forfeit-no-targets = there are no character targets
 

@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { Seat } from '@wwd/engine';
-import { createLocaliser, loadLocale } from '@wwd/client-core';
+import { createLocaliser, eventContext, loadLocale } from '@wwd/client-core';
 import { FIRST_ANNOUNCEMENT_MS } from '../../src/kit/announce.js';
 import { setDisplaySettings } from '../../src/settings/display.svelte.js';
 import { DEFAULT_SETTINGS } from '../../src/settings/settings.js';
@@ -127,7 +127,7 @@ describe('Table announcements', () => {
           const kind = event.kind;
           return !('hourglasses_placed' in kind && kind.hourglasses_placed.seat === SEAT);
         })
-        .map(([, event]) => logLine(localiser, event, SEAT));
+        .map(([seq, event]) => logLine(localiser, event, SEAT, eventContext(state.events, seq)));
     const ends = [...steps.slice(1).map((step) => step[0]![0]), state.events.length + 1];
     expect(announced()).toEqual(linesBefore(ends[0]!));
     for (const end of ends.slice(1)) {
@@ -162,7 +162,9 @@ describe('Table announcements', () => {
               const kind = event.kind;
               return !('hourglasses_placed' in kind && kind.hourglasses_placed.seat === SEAT);
             })
-            .map(([, event]) => logLine(localiser, event, SEAT)),
+            .map(([seq, event]) =>
+              logLine(localiser, event, SEAT, eventContext(state.events, seq)),
+            ),
         );
       } finally {
         setDisplaySettings(DEFAULT_SETTINGS);

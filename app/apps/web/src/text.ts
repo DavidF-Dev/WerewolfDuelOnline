@@ -1,3 +1,4 @@
+import { abilitySummary } from '@wwd/engine';
 import type {
   Character,
   Command,
@@ -13,11 +14,14 @@ import {
   characterParts,
   createLocaliser,
   GrammarError,
+  hunterOutlook,
   listForm,
   plainText,
   richMessage,
   type ClientStatus,
+  type EventContext,
   type GameClientState,
+  type HunterOutlook,
   type Localiser,
   type RichKinds,
   type RichPart,
@@ -137,13 +141,28 @@ export function commandLabel(l: Localiser, cmd: Command): string {
   );
 }
 
-/** One line of the visible game log; the game start is shown without its seed commitment. */
-export const logLine = (l: Localiser, event: Event, seat: Seat | null): string =>
-  'game_started' in event.kind ? l.t('log-game-started') : l.renderEvent(event, seat);
+/**
+ * One line of the visible game log; the game start is shown without its seed commitment.
+ * `before` is what the line needs from earlier events.
+ */
+export const logLine = (
+  l: Localiser,
+  event: Event,
+  seat: Seat | null,
+  before: EventContext = {},
+): string =>
+  'game_started' in event.kind ? l.t('log-game-started') : l.renderEvent(event, seat, before);
 
 /** `logLine` with player and character names and markers marked out. */
-export const logParts = (l: Localiser, event: Event, seat: Seat | null): RichPart[] =>
-  'game_started' in event.kind ? [{ text: l.t('log-game-started') }] : l.richEvent(event, seat);
+export const logParts = (
+  l: Localiser,
+  event: Event,
+  seat: Seat | null,
+  before: EventContext = {},
+): RichPart[] =>
+  'game_started' in event.kind
+    ? [{ text: l.t('log-game-started') }]
+    : l.richEvent(event, seat, before);
 
 export const statusText = (l: Localiser, status: ClientStatus): string =>
   l.t(`status-${status.replaceAll('_', '-')}`);
@@ -180,11 +199,44 @@ function endedInShowdown(state: GameClientState): boolean {
   );
 }
 
+/** What this seat's Hunter would do at the choice it is asked now; null when it is not asked. */
+export function hunterChoice(state: GameClientState): HunterOutlook | null {
+  if (state.seat === null || state.pending?.kind !== 'hunter_choice') return null;
+  if (!state.legal.some((cmd) => typeof cmd === 'object' && 'hunter_spend_cross' in cmd)) {
+    return null;
+  }
+  return hunterOutlook(state.events, state.seat);
+}
+
+/** The arguments of the question asked when the Hunter's attack would hit `character`. */
+export const hunterQuestionArgs = (
+  character: Character,
+): { hunter: Character; character: Character } => ({
+  hunter: 'hunter',
+  character,
+});
+
+/**
+ * The rule reminder at the Hunter's choice: what attacking would cost the opponent, given their
+ * `health`, or only that it takes a Cross when the attack is not known to hit.
+ */
+export function hunterHint(l: Localiser, outlook: HunterOutlook | null, health: number): string {
+  if (outlook?.wouldHit !== true) return l.t('hint-hunter-choice-ask');
+  const { damage } = abilitySummary('hunter');
+  return health <= damage
+    ? l.t('hint-hunter-choice-wins')
+    : l.t('hint-hunter-choice', { n: damage });
+}
+
 /** The one-line instruction for what this seat should do now. */
 export function instructionText(l: Localiser, state: GameClientState): string {
   if (state.status === 'game_over' && endedInShowdown(state)) return l.t('phase-final-showdown');
   if (state.status !== 'playing') return statusText(l, state.status);
   if (state.legal.length === 0) return l.t('phase-waiting');
+  const hunter = hunterChoice(state);
+  if (hunter?.wouldHit === true) {
+    return l.t('phase-hunter-choice-hit', hunterQuestionArgs(hunter.character));
+  }
   return l.t(INSTRUCTIONS[state.pending?.kind ?? 'none']);
 }
 

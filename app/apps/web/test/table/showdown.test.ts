@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { tick } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Command, EventKind, Game, Seat, TargetCard } from '@wwd/engine';
-import { createLocaliser } from '@wwd/client-core';
+import { createLocaliser, hunterOutlook } from '@wwd/client-core';
 import { setDisplaySettings } from '../../src/settings/display.svelte.js';
 import { DEFAULT_SETTINGS, type Settings } from '../../src/settings/settings.js';
 import { ONLINE, hunterState, potionState, roundOverState } from '../../src/gallery/fixtures.js';
@@ -341,6 +341,30 @@ describe('ShowdownList', () => {
     await userEvent.click(within(prompt).getByRole('button', { name: 'Keep the Cross' }));
     await userEvent.click(within(prompt).getByRole('button', { name: 'Spend a Cross to attack' }));
     expect(onCommand).toHaveBeenCalledExactlyOnceWith({ hunter_spend_cross: { spend: false } });
+  });
+});
+
+describe('the Hunter question', () => {
+  it('names the character the attack would hit, marked out, and gives the rule', () => {
+    setDisplaySettings({ ...DEFAULT_SETTINGS, showdownSpeed: 'instant' });
+    const state = hunterState();
+    if (state.seat === null) throw new Error('no seat');
+    const outlook = hunterOutlook(state.events, state.seat);
+    expect(outlook?.wouldHit).toBe(true);
+    const character = localiser.t(`character-${outlook!.character.replaceAll('_', '-')}`);
+    render(OnlineTable, { props: { localiser, state, connection: ONLINE } });
+    const instruction = screen.getByTestId('phase-instruction');
+    expect(instruction.textContent?.trim()).toBe(
+      `Your Hunter will hit your opponent's ${character}. Spend a Cross to attack?`,
+    );
+    expect(Array.from(instruction.querySelectorAll('strong'), (s) => s.textContent)).toEqual([
+      'Hunter',
+      character,
+    ]);
+    expect(screen.getByTestId('hunter-hint').textContent).toMatch(
+      /^Attacking (costs your opponent 1 Health|wins the game)\. Keeping the Cross brings you closer to holding 4\.$/,
+    );
+    expect(screen.queryByTestId('phase-hint')).toBeNull();
   });
 });
 

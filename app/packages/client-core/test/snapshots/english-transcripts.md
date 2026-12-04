@@ -43,7 +43,7 @@
 - <p>Your opponent</p> places 1 <m hourglass>Hourglass</m>.
 - Plans revealed. <p>You</p> play <c>Hunter</c> targeting the <c>Wolf Beauty</c> and the Fool at initiative 1. <p>Your opponent</p> plays <c>Wolf Beauty</c> targeting the <c>Wolf King</c> at initiative 6. <p>You</p> resolve first.
 - <p>Your</p> <c>Hunter</c> resolves.
-- <p>You</p> make no attack: the <m cross>Cross</m> was not spent.
+- <p>You</p> make no attack: the <m cross>Cross</m> was kept.
 - <p>Your opponent</p>'s <c>Wolf Beauty</c> resolves.
 - <p>Your opponent</p> gains 1 <m fang>Fang</m>.
 - <p>Your opponent</p>'s <c>Wolf Beauty</c> misses.
@@ -146,7 +146,7 @@
 - <p>You</p> place 1 <m hourglass>Hourglass</m>.
 - Plans revealed. <p>You</p> play <c>Wolf Beauty</c> targeting the <c>Wolf King</c> at initiative 6. <p>Your opponent</p> plays <c>Hunter</c> targeting the <c>Wolf Beauty</c> and the Fool at initiative 1. <p>Your opponent</p> resolves first.
 - <p>Your opponent</p>'s <c>Hunter</c> resolves.
-- <p>Your opponent</p> makes no attack: the <m cross>Cross</m> was not spent.
+- <p>Your opponent</p> makes no attack: the <m cross>Cross</m> was kept.
 - <p>Your</p> <c>Wolf Beauty</c> resolves.
 - <p>You</p> gain 1 <m fang>Fang</m>.
 - <p>Your</p> <c>Wolf Beauty</c> misses.
@@ -249,7 +249,7 @@
 - <p>Player 2</p> places 1 <m hourglass>Hourglass</m>.
 - Plans revealed. <p>Player 1</p> plays <c>Hunter</c> targeting the <c>Wolf Beauty</c> and the Fool at initiative 1. <p>Player 2</p> plays <c>Wolf Beauty</c> targeting the <c>Wolf King</c> at initiative 6. <p>Player 1</p> resolves first.
 - <p>Player 1</p>'s <c>Hunter</c> resolves.
-- <p>Player 1</p> makes no attack: the <m cross>Cross</m> was not spent.
+- <p>Player 1</p> makes no attack: the <m cross>Cross</m> was kept.
 - <p>Player 2</p>'s <c>Wolf Beauty</c> resolves.
 - <p>Player 2</p> gains 1 <m fang>Fang</m>.
 - <p>Player 2</p>'s <c>Wolf Beauty</c> misses.
@@ -611,7 +611,7 @@
 - <p>Your opponent</p> places 1 <m hourglass>Hourglass</m>.
 - Plans revealed. <p>You</p> play <c>Wolf Beauty</c> targeting the <c>Seer</c> and the Fool at initiative 7. <p>Your opponent</p> plays <c>Hunter</c> targeting the <c>Wolfen</c> and the Fool at initiative 0. <p>Your opponent</p> resolves first.
 - <p>Your opponent</p>'s <c>Hunter</c> resolves.
-- <p>Your opponent</p> makes no attack: the <m cross>Cross</m> was not spent.
+- <p>Your opponent</p> makes no attack: its targets would miss, so the <m cross>Cross</m> is kept.
 - <p>Your</p> <c>Wolf Beauty</c> resolves.
 - <p>You</p> gain 1 <m fang>Fang</m>.
 - <p>Your</p> <c>Wolf Beauty</c> misses.
@@ -645,7 +645,7 @@
 - <p>Your opponent</p> places 1 <m hourglass>Hourglass</m>.
 - Plans revealed. <p>You</p> play <c>Wolf King</c> targeting the <c>Villager</c> and the Fool at initiative 2. <p>Your opponent</p> plays <c>Hunter</c> targeting the <c>Wolf King</c> and the <c>Wolfen</c> at initiative 0. <p>Your opponent</p> resolves first.
 - <p>Your opponent</p>'s <c>Hunter</c> resolves.
-- <p>Your opponent</p> makes no attack: the <m cross>Cross</m> was not spent.
+- <p>Your opponent</p> makes no attack: the <m cross>Cross</m> was kept.
 - <p>Your</p> <c>Wolf King</c> resolves.
 - <p>Your</p> <c>Wolf King</c> misses.
 - Round 6 ends. <p>Your opponent</p> takes the <m badge>Badge</m>.
@@ -814,7 +814,7 @@
 - <p>You</p> place 1 <m hourglass>Hourglass</m>.
 - Plans revealed. <p>You</p> play <c>Hunter</c> targeting the <c>Wolfen</c> and the Fool at initiative 0. <p>Your opponent</p> plays <c>Wolf Beauty</c> targeting the <c>Seer</c> and the Fool at initiative 7. <p>You</p> resolve first.
 - <p>Your</p> <c>Hunter</c> resolves.
-- <p>You</p> make no attack: the <m cross>Cross</m> was not spent.
+- <p>You</p> make no attack: its targets would miss, so the <m cross>Cross</m> is kept.
 - <p>Your opponent</p>'s <c>Wolf Beauty</c> resolves.
 - <p>Your opponent</p> gains 1 <m fang>Fang</m>.
 - <p>Your opponent</p>'s <c>Wolf Beauty</c> misses.
@@ -848,7 +848,7 @@
 - <p>You</p> place 1 <m hourglass>Hourglass</m>.
 - Plans revealed. <p>You</p> play <c>Hunter</c> targeting the <c>Wolf King</c> and the <c>Wolfen</c> at initiative 0. <p>Your opponent</p> plays <c>Wolf King</c> targeting the <c>Villager</c> and the Fool at initiative 2. <p>You</p> resolve first.
 - <p>Your</p> <c>Hunter</c> resolves.
-- <p>You</p> make no attack: the <m cross>Cross</m> was not spent.
+- <p>You</p> make no attack: the <m cross>Cross</m> was kept.
 - <p>Your opponent</p>'s <c>Wolf King</c> resolves.
 - <p>Your opponent</p>'s <c>Wolf King</c> misses.
 - Round 6 ends. <p>You</p> take the <m badge>Badge</m>.
@@ -1017,7 +1017,7 @@
 - <p>Player 2</p> places 1 <m hourglass>Hourglass</m>.
 - Plans revealed. <p>Player 1</p> plays <c>Wolf Beauty</c> targeting the <c>Seer</c> and the Fool at initiative 7. <p>Player 2</p> plays <c>Hunter</c> targeting the <c>Wolfen</c> and the Fool at initiative 0. <p>Player 2</p> resolves first.
 - <p>Player 2</p>'s <c>Hunter</c> resolves.
-- <p>Player 2</p> makes no attack: the <m cross>Cross</m> was not spent.
+- <p>Player 2</p> makes no attack: its targets would miss, so the <m cross>Cross</m> is kept.
 - <p>Player 1</p>'s <c>Wolf Beauty</c> resolves.
 - <p>Player 1</p> gains 1 <m fang>Fang</m>.
 - <p>Player 1</p>'s <c>Wolf Beauty</c> misses.
@@ -1051,7 +1051,7 @@
 - <p>Player 2</p> places 1 <m hourglass>Hourglass</m>.
 - Plans revealed. <p>Player 1</p> plays <c>Wolf King</c> targeting the <c>Villager</c> and the Fool at initiative 2. <p>Player 2</p> plays <c>Hunter</c> targeting the <c>Wolf King</c> and the <c>Wolfen</c> at initiative 0. <p>Player 2</p> resolves first.
 - <p>Player 2</p>'s <c>Hunter</c> resolves.
-- <p>Player 2</p> makes no attack: the <m cross>Cross</m> was not spent.
+- <p>Player 2</p> makes no attack: the <m cross>Cross</m> was kept.
 - <p>Player 1</p>'s <c>Wolf King</c> resolves.
 - <p>Player 1</p>'s <c>Wolf King</c> misses.
 - Round 6 ends. <p>Player 2</p> takes the <m badge>Badge</m>.
@@ -1237,7 +1237,7 @@
 - <p>Your opponent</p> places no <m hourglass>Hourglasses</m>.
 - Plans revealed. <p>You</p> play <c>Wolf Beauty</c> targeting the <c>Hunter</c> and the Fool at initiative 7. <p>Your opponent</p> plays <c>Hunter</c> targeting the <c>Wolf King</c> and the <c>Wolf Beauty</c> at initiative 1. <p>Your opponent</p> resolves first.
 - <p>Your opponent</p>'s <c>Hunter</c> resolves.
-- <p>Your opponent</p> makes no attack: the <m cross>Cross</m> was not spent.
+- <p>Your opponent</p> makes no attack: the <m cross>Cross</m> was kept.
 - <p>Your</p> <c>Wolf Beauty</c> resolves.
 - <p>You</p> gain 1 <m fang>Fang</m>.
 - <p>Your</p> <c>Wolf Beauty</c> misses.
@@ -1477,7 +1477,7 @@
 - Plans revealed. <p>You</p> play <c>Hunter</c> targeting the Fool at initiative 1. <p>Your opponent</p> plays <c>Wolf Beauty</c> targeting the <c>Wolf King</c> and the Fool at initiative 7. <p>You</p> resolve first.
 - The <m potion>Potion</m> misses: <p>you</p> did not play the <c>Wolf King</c>.
 - <p>Your</p> <c>Hunter</c> resolves.
-- <p>You</p> make no attack: the <m cross>Cross</m> was not spent.
+- <p>You</p> make no attack: its target would miss, so the <m cross>Cross</m> is kept.
 - <p>Your opponent</p>'s <c>Wolf Beauty</c> resolves.
 - <p>Your opponent</p> gains 1 <m fang>Fang</m>.
 - <p>Your opponent</p>'s <c>Wolf Beauty</c> misses.
@@ -1529,7 +1529,7 @@
 - <p>You</p> place no <m hourglass>Hourglasses</m>.
 - Plans revealed. <p>You</p> play <c>Hunter</c> targeting the <c>Wolf King</c> and the Fool at initiative 1. <p>Your opponent</p> plays <c>Wolfen</c> targeting the <c>Knight</c> at initiative 4. <p>You</p> resolve first.
 - <p>Your</p> <c>Hunter</c> resolves.
-- <p>You</p> make no attack: the <m cross>Cross</m> was not spent.
+- <p>You</p> make no attack: its targets would miss, so the <m cross>Cross</m> is kept.
 - <p>Your opponent</p>'s <c>Wolfen</c> resolves.
 - <p>Your opponent</p> gains 1 <m hourglass>Hourglass</m>.
 - <p>Your opponent</p>'s <c>Wolfen</c> misses.
@@ -1546,7 +1546,7 @@
 - <p>Your opponent</p> places 1 <m hourglass>Hourglass</m>.
 - Plans revealed. <p>You</p> play <c>Hunter</c> targeting the <c>Wolfen</c> at initiative 1. <p>Your opponent</p> plays <c>Wolf Beauty</c> targeting the <c>Hunter</c> and the Fool at initiative 6. <p>You</p> resolve first.
 - <p>Your</p> <c>Hunter</c> resolves.
-- <p>You</p> make no attack: the <m cross>Cross</m> was not spent.
+- <p>You</p> make no attack: its target would miss, so the <m cross>Cross</m> is kept.
 - <p>Your opponent</p>'s <c>Wolf Beauty</c> resolves.
 - <p>Your opponent</p> gains 1 <m fang>Fang</m>.
 - <p>Your opponent</p>'s <c>Wolf Beauty</c> misses.
@@ -1665,7 +1665,7 @@
 - <p>You</p> place no <m hourglass>Hourglasses</m>.
 - Plans revealed. <p>You</p> play <c>Hunter</c> targeting the <c>Wolf King</c> and the <c>Wolf Beauty</c> at initiative 1. <p>Your opponent</p> plays <c>Wolf Beauty</c> targeting the <c>Hunter</c> and the Fool at initiative 7. <p>You</p> resolve first.
 - <p>Your</p> <c>Hunter</c> resolves.
-- <p>You</p> make no attack: the <m cross>Cross</m> was not spent.
+- <p>You</p> make no attack: the <m cross>Cross</m> was kept.
 - <p>Your opponent</p>'s <c>Wolf Beauty</c> resolves.
 - <p>Your opponent</p> gains 1 <m fang>Fang</m>.
 - <p>Your opponent</p>'s <c>Wolf Beauty</c> misses.
@@ -1905,7 +1905,7 @@
 - Plans revealed. <p>You</p> play <c>Wolf Beauty</c> targeting the <c>Wolf King</c> and the Fool at initiative 7. <p>Your opponent</p> plays <c>Hunter</c> targeting the Fool at initiative 1. <p>Your opponent</p> resolves first.
 - The <m potion>Potion</m> misses: <p>your opponent</p> did not play the <c>Wolf King</c>.
 - <p>Your opponent</p>'s <c>Hunter</c> resolves.
-- <p>Your opponent</p> makes no attack: the <m cross>Cross</m> was not spent.
+- <p>Your opponent</p> makes no attack: its target would miss, so the <m cross>Cross</m> is kept.
 - <p>Your</p> <c>Wolf Beauty</c> resolves.
 - <p>You</p> gain 1 <m fang>Fang</m>.
 - <p>Your</p> <c>Wolf Beauty</c> misses.
@@ -1957,7 +1957,7 @@
 - <p>Your opponent</p> places no <m hourglass>Hourglasses</m>.
 - Plans revealed. <p>You</p> play <c>Wolfen</c> targeting the <c>Knight</c> at initiative 4. <p>Your opponent</p> plays <c>Hunter</c> targeting the <c>Wolf King</c> and the Fool at initiative 1. <p>Your opponent</p> resolves first.
 - <p>Your opponent</p>'s <c>Hunter</c> resolves.
-- <p>Your opponent</p> makes no attack: the <m cross>Cross</m> was not spent.
+- <p>Your opponent</p> makes no attack: its targets would miss, so the <m cross>Cross</m> is kept.
 - <p>Your</p> <c>Wolfen</c> resolves.
 - <p>You</p> gain 1 <m hourglass>Hourglass</m>.
 - <p>Your</p> <c>Wolfen</c> misses.
@@ -1974,7 +1974,7 @@
 - <p>You</p> place 1 <m hourglass>Hourglass</m>.
 - Plans revealed. <p>You</p> play <c>Wolf Beauty</c> targeting the <c>Hunter</c> and the Fool at initiative 6. <p>Your opponent</p> plays <c>Hunter</c> targeting the <c>Wolfen</c> at initiative 1. <p>Your opponent</p> resolves first.
 - <p>Your opponent</p>'s <c>Hunter</c> resolves.
-- <p>Your opponent</p> makes no attack: the <m cross>Cross</m> was not spent.
+- <p>Your opponent</p> makes no attack: its target would miss, so the <m cross>Cross</m> is kept.
 - <p>Your</p> <c>Wolf Beauty</c> resolves.
 - <p>You</p> gain 1 <m fang>Fang</m>.
 - <p>Your</p> <c>Wolf Beauty</c> misses.
@@ -2093,7 +2093,7 @@
 - <p>Player 2</p> places no <m hourglass>Hourglasses</m>.
 - Plans revealed. <p>Player 1</p> plays <c>Wolf Beauty</c> targeting the <c>Hunter</c> and the Fool at initiative 7. <p>Player 2</p> plays <c>Hunter</c> targeting the <c>Wolf King</c> and the <c>Wolf Beauty</c> at initiative 1. <p>Player 2</p> resolves first.
 - <p>Player 2</p>'s <c>Hunter</c> resolves.
-- <p>Player 2</p> makes no attack: the <m cross>Cross</m> was not spent.
+- <p>Player 2</p> makes no attack: the <m cross>Cross</m> was kept.
 - <p>Player 1</p>'s <c>Wolf Beauty</c> resolves.
 - <p>Player 1</p> gains 1 <m fang>Fang</m>.
 - <p>Player 1</p>'s <c>Wolf Beauty</c> misses.
@@ -2333,7 +2333,7 @@
 - Plans revealed. <p>Player 1</p> plays <c>Hunter</c> targeting the Fool at initiative 1. <p>Player 2</p> plays <c>Wolf Beauty</c> targeting the <c>Wolf King</c> and the Fool at initiative 7. <p>Player 1</p> resolves first.
 - The <m potion>Potion</m> misses: <p>Player 1</p> did not play the <c>Wolf King</c>.
 - <p>Player 1</p>'s <c>Hunter</c> resolves.
-- <p>Player 1</p> makes no attack: the <m cross>Cross</m> was not spent.
+- <p>Player 1</p> makes no attack: its target would miss, so the <m cross>Cross</m> is kept.
 - <p>Player 2</p>'s <c>Wolf Beauty</c> resolves.
 - <p>Player 2</p> gains 1 <m fang>Fang</m>.
 - <p>Player 2</p>'s <c>Wolf Beauty</c> misses.
@@ -2385,7 +2385,7 @@
 - <p>Player 1</p> places no <m hourglass>Hourglasses</m>.
 - Plans revealed. <p>Player 1</p> plays <c>Hunter</c> targeting the <c>Wolf King</c> and the Fool at initiative 1. <p>Player 2</p> plays <c>Wolfen</c> targeting the <c>Knight</c> at initiative 4. <p>Player 1</p> resolves first.
 - <p>Player 1</p>'s <c>Hunter</c> resolves.
-- <p>Player 1</p> makes no attack: the <m cross>Cross</m> was not spent.
+- <p>Player 1</p> makes no attack: its targets would miss, so the <m cross>Cross</m> is kept.
 - <p>Player 2</p>'s <c>Wolfen</c> resolves.
 - <p>Player 2</p> gains 1 <m hourglass>Hourglass</m>.
 - <p>Player 2</p>'s <c>Wolfen</c> misses.
@@ -2402,7 +2402,7 @@
 - <p>Player 2</p> places 1 <m hourglass>Hourglass</m>.
 - Plans revealed. <p>Player 1</p> plays <c>Hunter</c> targeting the <c>Wolfen</c> at initiative 1. <p>Player 2</p> plays <c>Wolf Beauty</c> targeting the <c>Hunter</c> and the Fool at initiative 6. <p>Player 1</p> resolves first.
 - <p>Player 1</p>'s <c>Hunter</c> resolves.
-- <p>Player 1</p> makes no attack: the <m cross>Cross</m> was not spent.
+- <p>Player 1</p> makes no attack: its target would miss, so the <m cross>Cross</m> is kept.
 - <p>Player 2</p>'s <c>Wolf Beauty</c> resolves.
 - <p>Player 2</p> gains 1 <m fang>Fang</m>.
 - <p>Player 2</p>'s <c>Wolf Beauty</c> misses.
@@ -2584,7 +2584,7 @@
 - <p>Your opponent</p> places no <m hourglass>Hourglasses</m>.
 - Plans revealed. <p>You</p> play <c>Hunter</c> targeting the <c>Wolf King</c> and the <c>Wolf Beauty</c> at initiative 1. <p>Your opponent</p> plays <c>Wolfen</c> targeting the <c>Witch</c> and the Fool at initiative 4. <p>You</p> resolve first.
 - <p>Your</p> <c>Hunter</c> resolves.
-- <p>You</p> make no attack: the <m cross>Cross</m> was not spent.
+- <p>You</p> make no attack: its targets would miss, so the <m cross>Cross</m> is kept.
 - <p>Your opponent</p>'s <c>Wolfen</c> resolves.
 - <p>Your opponent</p> gains 1 <m hourglass>Hourglass</m>.
 - <p>Your opponent</p>'s <c>Wolfen</c> misses.
@@ -2748,7 +2748,7 @@
 - <p>You</p> place no <m hourglass>Hourglasses</m>.
 - Plans revealed. <p>You</p> play <c>Wolfen</c> targeting the <c>Witch</c> and the Fool at initiative 4. <p>Your opponent</p> plays <c>Hunter</c> targeting the <c>Wolf King</c> and the <c>Wolf Beauty</c> at initiative 1. <p>Your opponent</p> resolves first.
 - <p>Your opponent</p>'s <c>Hunter</c> resolves.
-- <p>Your opponent</p> makes no attack: the <m cross>Cross</m> was not spent.
+- <p>Your opponent</p> makes no attack: its targets would miss, so the <m cross>Cross</m> is kept.
 - <p>Your</p> <c>Wolfen</c> resolves.
 - <p>You</p> gain 1 <m hourglass>Hourglass</m>.
 - <p>Your</p> <c>Wolfen</c> misses.
@@ -2912,7 +2912,7 @@
 - <p>Player 2</p> places no <m hourglass>Hourglasses</m>.
 - Plans revealed. <p>Player 1</p> plays <c>Hunter</c> targeting the <c>Wolf King</c> and the <c>Wolf Beauty</c> at initiative 1. <p>Player 2</p> plays <c>Wolfen</c> targeting the <c>Witch</c> and the Fool at initiative 4. <p>Player 1</p> resolves first.
 - <p>Player 1</p>'s <c>Hunter</c> resolves.
-- <p>Player 1</p> makes no attack: the <m cross>Cross</m> was not spent.
+- <p>Player 1</p> makes no attack: its targets would miss, so the <m cross>Cross</m> is kept.
 - <p>Player 2</p>'s <c>Wolfen</c> resolves.
 - <p>Player 2</p> gains 1 <m hourglass>Hourglass</m>.
 - <p>Player 2</p>'s <c>Wolfen</c> misses.

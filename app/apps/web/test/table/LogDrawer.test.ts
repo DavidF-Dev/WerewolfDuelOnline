@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { defaultRulesConfig, type Tiebreak } from '@wwd/engine';
-import { createLocaliser } from '@wwd/client-core';
+import { createLocaliser, eventContext } from '@wwd/client-core';
 import { setDisplaySettings } from '../../src/settings/display.svelte.js';
 import { DEFAULT_SETTINGS } from '../../src/settings/settings.js';
 import Table from '../../src/screens/Table.svelte';
@@ -72,7 +72,7 @@ describe('LogDrawer', () => {
     });
     const items = within(screen.getByTestId('event-log')).getAllByRole('listitem');
     expect(items.map((item) => item.textContent)).toEqual(
-      events.map(([, event]) => logLine(localiser, event, 'p1')),
+      events.map(([seq, event]) => logLine(localiser, event, 'p1', eventContext(events, seq))),
     );
     const resolved = items.find((item) => /resolves.$/.test(item.textContent ?? ''));
     expect(resolved?.querySelector('strong')?.textContent).toMatch(/^[A-Z][a-z]+( [A-Z][a-z]+)?$/);

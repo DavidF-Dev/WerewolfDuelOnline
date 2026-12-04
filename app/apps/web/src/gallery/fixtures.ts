@@ -1,5 +1,5 @@
 import type { Character, Command, Game, PendingKind, Seat } from '@wwd/engine';
-import type { ConnectionState, GameClientState } from '@wwd/client-core';
+import { hunterOutlook, type ConnectionState, type GameClientState } from '@wwd/client-core';
 import { getDeviceStore, patchSettings } from '../device-store.js';
 import { DEFAULT_SERVER } from '../online.js';
 import { listenForInstall } from '../pwa/install.js';
@@ -189,7 +189,11 @@ export const hourglassState = (): GameClientState =>
   });
 
 /** A game waiting on a seat for `kind`, reached by playing `character` with targets whenever offered. */
-const reaching = (kind: PendingKind, character: Character): GameClientState =>
+const reaching = (
+  kind: PendingKind,
+  character: Character,
+  accept: (state: GameClientState) => boolean = () => true,
+): GameClientState =>
   withGames((create) => {
     for (let seed = 1; seed < 500; seed++) {
       const game = create(seed);
@@ -206,7 +210,9 @@ const reaching = (kind: PendingKind, character: Character): GameClientState =>
       } catch {
         continue;
       }
-      if (game.pending().kind === kind) return onlineState(game, pendingSeat(game));
+      if (game.pending().kind !== kind) continue;
+      const state = onlineState(game, pendingSeat(game));
+      if (accept(state)) return state;
     }
     throw new Error(`no seed reaches ${kind}`);
   });
@@ -311,7 +317,13 @@ export const wolfKingPotionState = (): GameClientState => wolfKingFive('choose_p
 /** The end of the round in which the Potion's holder played the Wolf King at five targets. */
 export const wolfKingShowdownState = (): GameClientState => wolfKingFive('next_round');
 
-export const hunterState = (): GameClientState => reaching('hunter_choice', 'hunter');
+/** The Hunter's choice, as the app asks it: only when the attack would hit. */
+export const hunterState = (): GameClientState =>
+  reaching(
+    'hunter_choice',
+    'hunter',
+    (state) => state.seat !== null && hunterOutlook(state.events, state.seat)?.wouldHit === true,
+  );
 
 /** The end of the first round, its showdown played out. */
 export const roundOverState = (extra: Partial<GameClientState> = {}): GameClientState =>

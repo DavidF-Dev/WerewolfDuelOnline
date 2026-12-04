@@ -1,6 +1,7 @@
 import { FluentBundle, FluentResource, type FluentVariable } from '@fluent/bundle';
 import { engineFtl, loadEngineFtl } from '@wwd/engine';
 import type { Character, Event, Plan, Seat } from '@wwd/engine';
+import type { EventContext } from './auto-answer.js';
 import { loadUiFtl, uiFtl } from './generated/ui-ftl.js';
 import { characterFunction, genderFunction } from './grammar.js';
 import { cardsMessage, planParts, renderEvent, richEvent } from './render-event.js';
@@ -56,10 +57,13 @@ function createTranslator(
 }
 
 export interface Localiser extends Translator {
-  /** Describes an event as one sentence, with seats worded for `perspective`; a null perspective names them Player 1 and Player 2. */
-  renderEvent(event: Event, perspective: Seat | null): string;
+  /**
+   * Describes an event as one sentence, with seats worded for `perspective`; a null perspective
+   * names them Player 1 and Player 2. `before` is what the sentence needs from earlier events.
+   */
+  renderEvent(event: Event, perspective: Seat | null, before?: EventContext): string;
   /** The same sentence as `renderEvent`, with player and character names and markers marked out. */
-  richEvent(event: Event, perspective: Seat | null): RichPart[];
+  richEvent(event: Event, perspective: Seat | null, before?: EventContext): RichPart[];
   /** A plan as the messages word it, such as "Knight targeting the Wolfen", with names marked out. */
   plan(plan: Plan): RichPart[];
   /**
@@ -141,8 +145,10 @@ export function localiserFromSources(
     has: translator.has,
     language,
     locale: formatLocale,
-    renderEvent: (event, perspective) => renderEvent(translator, list, event, perspective),
-    richEvent: (event, perspective) => richEvent(translator, list, event, perspective),
+    renderEvent: (event, perspective, before) =>
+      renderEvent(translator, list, event, perspective, before),
+    richEvent: (event, perspective, before) =>
+      richEvent(translator, list, event, perspective, before),
     plan: (plan) => planParts(translator, list, plan),
     cardsMessage: (id, cards, args) => cardsMessage(translator, list, id, cards, args),
   };

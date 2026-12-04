@@ -186,7 +186,7 @@ Your hand:
   Keep the Cross
   Spend a Cross to attack
 > Keep the Cross
-Player 1 makes no attack: the Cross was not spent.
+Player 1 makes no attack: the Cross was kept.
 Player 2's Wolfen resolves.
 Player 2 gains 1 Hourglass.
 Player 2's Wolfen misses.
@@ -660,7 +660,7 @@ Your hand:
   Keep the Cross
   Spend a Cross to attack
 > Keep the Cross
-Player 2 makes no attack: the Cross was not spent.
+Player 2 makes no attack: the Cross was kept.
 Player 1's Wolf Beauty resolves.
 Player 1 gains 1 Fang.
 Player 1's Wolf Beauty misses.
@@ -1075,7 +1075,7 @@ Your hand:
   Keep the Cross
   Spend a Cross to attack
 > Keep the Cross
-Player 1 makes no attack: the Cross was not spent.
+Player 1 makes no attack: the Cross was kept.
 Player 2's Wolf Beauty resolves.
 Player 2 gains 1 Fang.
 Player 2's Wolf Beauty misses.
@@ -1112,7 +1112,7 @@ Your hand:
   Keep the Cross
   Spend a Cross to attack
 > Keep the Cross
-Player 2 makes no attack: the Cross was not spent.
+Player 2 makes no attack: the Cross was kept.
 Player 1's Wolf Beauty resolves.
 Player 1 gains 1 Fang.
 Player 1's Wolf Beauty misses.
@@ -1183,7 +1183,7 @@ Your hand:
   Keep the Cross
   Spend a Cross to attack
 > Keep the Cross
-Player 2 makes no attack: the Cross was not spent.
+Player 2 makes no attack: the Cross was kept.
 Player 1's Wolf King resolves.
 Player 1's Wolf King misses.
 Round 6 ends. Player 1 takes the Badge.
@@ -1242,7 +1242,7 @@ Your hand:
   Keep the Cross
   Spend a Cross to attack
 > Keep the Cross
-Player 1 makes no attack: the Cross was not spent.
+Player 1 makes no attack: the Cross was kept.
 Player 2's Wolf King resolves.
 Player 2 makes no attack: there are not enough Fangs for the extra targets.
 Round 1 ends. Player 2 takes the Badge.
@@ -1279,7 +1279,7 @@ Your hand:
   Keep the Cross
   Spend a Cross to attack
 > Keep the Cross
-Player 2 makes no attack: the Cross was not spent.
+Player 2 makes no attack: the Cross was kept.
 Player 1's Wolf King resolves.
 Player 1 makes no attack: there are not enough Fangs for the extra targets.
 Round 2 ends. Player 1 takes the Badge.
@@ -1553,7 +1553,7 @@ Your hand:
   Keep the Cross
   Spend a Cross to attack
 > Keep the Cross
-Player 1 makes no attack: the Cross was not spent.
+Player 1 makes no attack: the Cross was kept.
 Player 2's Wolf King resolves.
 Player 2 makes no attack: there are not enough Fangs for the extra targets.
 Round 10 ends. Player 1 takes the Badge.
@@ -1590,7 +1590,7 @@ Your hand:
   Keep the Cross
   Spend a Cross to attack
 > Keep the Cross
-Player 2 makes no attack: the Cross was not spent.
+Player 2 makes no attack: the Cross was kept.
 Player 1's Wolf Beauty resolves.
 Player 1 gains 1 Fang.
 Player 1's Wolf Beauty misses.

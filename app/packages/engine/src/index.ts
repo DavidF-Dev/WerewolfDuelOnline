@@ -2,6 +2,7 @@
 import init, {
   WasmGame,
   abilitySummary as wasmAbilitySummary,
+  attackWouldHit as wasmAttackWouldHit,
   contentHash as wasmContentHash,
   effectiveInitiative as wasmEffectiveInitiative,
   engineVersion as wasmEngineVersion,
@@ -181,6 +182,20 @@ export function abilitySummary(character: Character): AbilitySummary {
 /** The seats in showdown order, from the reveal until the next round is dealt. */
 export function showdownOrder(view: View): [Seat, Seat] | null {
   return guard(() => wasmShowdownOrder(view) as [Seat, Seat] | null);
+}
+
+/**
+ * Whether `seat`'s attack would hit when its character resolves, from public information alone:
+ * the revealed `plans` by seat, the resolution `order`, and whether the opponent's character was
+ * eliminated before `seat` resolves, as by the Potion.
+ */
+export function attackWouldHit(
+  plans: readonly [Plan, Plan],
+  order: readonly [Seat, Seat],
+  seat: Seat,
+  opponentEliminated: boolean,
+): boolean {
+  return guard(() => wasmAttackWouldHit(plans, order, seat, opponentEliminated));
 }
 
 /** Every step of a verified replay as `viewer` may see it. */

@@ -184,9 +184,12 @@ fn attack(state: &mut State, seat: Seat, events: &mut Vec<Event>) -> Flow {
     let attacker = played(state, seat);
     let character = played(state, opponent);
     let progress = showdown(state);
-    let hit = plan_targets(state, seat).contains(&TargetCard::Character(character))
-        && !progress.resolved[opponent.index()]
-        && !progress.eliminated[opponent.index()];
+    let hit = hits(
+        plan_targets(state, seat),
+        character,
+        progress.resolved[opponent.index()],
+        progress.eliminated[opponent.index()],
+    );
     if !hit {
         public(events, EventKind::AttackMissed { seat, attacker });
         return Flow::Continue;
@@ -207,6 +210,38 @@ fn attack(state: &mut State, seat: Seat, events: &mut Vec<Event>) -> Flow {
         },
     );
     game_end(state, events)
+}
+
+/// Whether an attack naming `targets` hits the opponent's `character`, which must not have
+/// resolved or been eliminated yet.
+fn hits(
+    targets: &BTreeSet<TargetCard>,
+    character: Character,
+    resolved: bool,
+    eliminated: bool,
+) -> bool {
+    targets.contains(&TargetCard::Character(character)) && !resolved && !eliminated
+}
+
+/// Whether `seat`'s attack would hit when its character resolves, from public information
+/// alone: the revealed `plans`, indexed by seat, the resolution `order`, and whether the
+/// opponent's character was eliminated before `seat` resolves, as by the Potion.
+///
+/// The opponent's character can be hit only while it has not resolved, so only by the seat
+/// that resolves first. The answer holds while `seat`'s own character is still in play.
+pub fn attack_would_hit(
+    plans: &[Plan; 2],
+    order: [Seat; 2],
+    seat: Seat,
+    opponent_eliminated: bool,
+) -> bool {
+    let opponent = seat.other();
+    hits(
+        &plans[seat.index()].targets,
+        plans[opponent.index()].character,
+        order[0] == opponent,
+        opponent_eliminated,
+    )
 }
 
 /// Takes an Hourglass from the supply, else from the opponent's reserve, else gains nothing.

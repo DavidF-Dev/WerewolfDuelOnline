@@ -137,9 +137,17 @@ const targetBoxes = (page: Page) =>
     .evaluateAll((items) =>
       items.map((item) => {
         const box = item.getBoundingClientRect();
-        return { x: Math.round(box.x), top: box.top, bottom: box.bottom };
+        return { centre: box.left + box.width / 2, top: box.top, bottom: box.bottom };
       }),
     );
+
+type TargetBox = Awaited<ReturnType<typeof targetBoxes>>[number];
+
+/** The index among `boxes` at `row` whose centre is nearest `centre` across, the earlier on a tie (within half a pixel). */
+const nearestIn = (boxes: TargetBox[], row: number[], centre: number): number =>
+  row.reduce((best, i) =>
+    Math.abs(boxes[i]!.centre - centre) < Math.abs(boxes[best]!.centre - centre) - 0.5 ? i : best,
+  );
 
 test("arrow keys follow the grid's rows at 150 % text", async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'keyboard focus at a fixed size');
@@ -154,16 +162,31 @@ test("arrow keys follow the grid's rows at 150 % text", async ({ page }, info) =
     }, scale);
     const hits = page.getByTestId('plan-targets').locator('.hit');
     const boxes = await targetBoxes(page);
-    const columns = boxes.filter((box) => box.top < boxes[0]!.bottom - 1).length;
-    seen.add(columns);
-    expect(boxes.length, `${scale}: more than one row`).toBeGreaterThan(columns);
+    const indices = boxes.map((_, i) => i);
+    const first = indices.filter((i) => boxes[i]!.top < boxes[0]!.bottom - 1);
+    const second = indices.filter(
+      (i) =>
+        boxes[i]!.top >= boxes[0]!.bottom - 1 && boxes[i]!.top < boxes[first.length]!.bottom - 1,
+    );
+    seen.add(first.length);
+    expect(second.length, `${scale}: more than one row`).toBeGreaterThan(0);
 
+    for (const from of first) {
+      await hits.nth(from).focus();
+      await page.keyboard.press('ArrowDown');
+      const below = nearestIn(boxes, second, boxes[from]!.centre);
+      await expect(
+        hits.nth(below),
+        `${scale}: down from ${from} reaches the card below`,
+      ).toBeFocused();
+      await page.keyboard.press('ArrowUp');
+      const above = nearestIn(boxes, first, boxes[below]!.centre);
+      await expect(
+        hits.nth(above),
+        `${scale}: up from ${below} reaches the card above`,
+      ).toBeFocused();
+    }
     await hits.first().focus();
-    await page.keyboard.press('ArrowDown');
-    await expect(hits.nth(columns), `${scale}: down reaches the card below`).toBeFocused();
-    expect(boxes[columns]!.x, `${scale}: in the same column`).toBe(boxes[0]!.x);
-    await page.keyboard.press('ArrowUp');
-    await expect(hits.first()).toBeFocused();
     await page.keyboard.press('ArrowRight');
     await expect(hits.nth(1)).toBeFocused();
     await page.keyboard.press('End');

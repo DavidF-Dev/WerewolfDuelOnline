@@ -20,7 +20,7 @@
   import Button from '../components/Button.svelte';
   import PhaseActions from '../components/PhaseActions.svelte';
   import RichText from '../kit/RichText.svelte';
-  import { instructionText } from '../text.js';
+  import { hunterChoice, hunterHint, instructionText } from '../text.js';
   import type { Coach } from '../tutorial/coach.js';
   import type { HostedAction } from './primary.svelte.js';
   import { tableSettings } from './table-settings.js';
@@ -72,6 +72,10 @@
     if (!settings.rulesHints || state.status !== 'playing' || state.legal.length === 0) return null;
     // A panel that hands over its own instruction shows the rule behind it itself.
     if (kind === 'none' || hostedInstruction !== null) return null;
+    if (kind === 'hunter_choice') {
+      const opponent = view.players[state.seat === 'p0' ? 1 : 0];
+      return hunterHint(l, hunterChoice(state), opponent.health);
+    }
     return l.t(`hint-${kind.replaceAll('_', '-')}`);
   });
 

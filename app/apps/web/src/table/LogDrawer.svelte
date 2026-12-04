@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import type { Event, EventKind, Seat, Tiebreak } from '@wwd/engine';
-  import type { Localiser } from '@wwd/client-core';
+  import { eventContext, type Localiser } from '@wwd/client-core';
   import { CHARACTERS, initiative } from '../cards.js';
   import AbilityLegend from '../components/AbilityLegend.svelte';
   import Button from '../components/Button.svelte';
@@ -78,7 +78,7 @@
   data-testid="announcer"
 >
   {#each announcements as [seq, event] (seq)}
-    <p>{logLine(l, event, seat)}</p>
+    <p>{logLine(l, event, seat, eventContext(events, seq))}</p>
   {/each}
 </div>
 
@@ -94,7 +94,9 @@
       <Label as="h3" id="{uid}-log">{l.t('log-heading')}</Label>
       <ol class="log">
         {#each events as [seq, event] (seq)}
-          <li data-testid="log-{seq}"><RichText parts={logParts(l, event, seat)} /></li>
+          <li data-testid="log-{seq}">
+            <RichText parts={logParts(l, event, seat, eventContext(events, seq))} />
+          </li>
         {/each}
       </ol>
     </section>

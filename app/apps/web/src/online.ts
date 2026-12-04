@@ -196,6 +196,7 @@ export function startOnlineGame(opts: OnlineGameOptions): OnlineGame {
     ...(opts.seatToken === undefined ? {} : { seatToken: opts.seatToken }),
     ...(opts.rejoin === undefined ? {} : { rejoin: opts.rejoin }),
     ...(opts.seat === undefined ? {} : { seat: opts.seat }),
+    autoAnswer: { hunter: true, hourglasses: true },
   });
   const url = socketUrl(opts.server, opts.room);
   const manager = new ConnectionManager({

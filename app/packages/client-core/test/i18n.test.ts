@@ -7,6 +7,7 @@ import { engineFtl } from '@wwd/engine';
 import {
   characterParts,
   createLocaliser,
+  eventContext,
   isLocaleLoaded,
   loadLocale,
   plainText,
@@ -589,8 +590,9 @@ describe('English text', () => {
       const game = finishedGame(seed.toString(16).padStart(64, '0'), new Xorshift(seed));
       for (const perspective of ['p0', 'p1', null] as const) {
         lines.push(`# Game ${seed}, ${perspective ?? 'replay'}`, '');
-        for (const [, event] of game.eventsSince(0, 'omniscient')) {
-          lines.push(`- ${tagged(l.richEvent(event, perspective))}`);
+        const events = game.eventsSince(0, 'omniscient');
+        for (const [seq, event] of events) {
+          lines.push(`- ${tagged(l.richEvent(event, perspective, eventContext(events, seq)))}`);
         }
         lines.push('');
       }

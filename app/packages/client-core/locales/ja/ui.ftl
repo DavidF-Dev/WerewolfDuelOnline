@@ -153,7 +153,7 @@ rules-fine-points-potion = { $potion }で指名できるのは、このラウン
 rules-fine-points-wolf-king-title = { CHARACTER($wolfKing) }と{ $fangs }
 rules-fine-points-wolf-king = { CHARACTER($wolfKing) }は人間を何体でも対象にできます。2体目からは1体ごとに{ $fang }が1個必要で、行動するときに払います。全部を払えなければ、何も払わず、攻撃もしません。愚者には何も払いません。
 rules-fine-points-hunter-title = { CHARACTER($hunter) }と{ $cross }
-rules-fine-points-hunter = { CHARACTER($hunter) }が行動するとき、{ $cross }を1個使うかどうかを選びます。使ったときだけ、人狼を2体まで攻撃します。{ $cross }がなければ攻撃できません。{ $cross }を使わずに残せば、4個に近づきます。
+rules-fine-points-hunter = { CHARACTER($hunter) }が行動するとき、{ $cross }を1個使うかどうかを選びます。使ったときだけ、人狼を2体まで攻撃します。{ $cross }がなければ攻撃できません。{ $cross }を使わずに残せば、4個に近づきます。どの対象にも命中しないときは、確認せずに{ $cross }を残します。
 rules-fine-points-hand-title = 手札のカード
 rules-fine-points-hand = 自分に配られたカードは、相手が出すキャラクターではありえません。そのため、プランの対象にはできず、ゲームも選択肢に出しません。選べる対象は、自分に配られなかったキャラクターと愚者です。その中には相手の手札もありますが、除外されたカードもあるので、どの対象も推測です。
 rules-fine-points-fool-title = 愚者
@@ -450,6 +450,7 @@ phase-plan = キャラクターと対象を選んで、プランを確定して�
 phase-reveal-hourglass = キャラクターに置く砂時計の数を選んでください。
 phase-reveal-potion = 薬の対象にするカードを選んでください。
 phase-hunter-choice = 狩人が行動します。十字架を使って攻撃するか選んでください。
+phase-hunter-choice-hit = あなたの{ CHARACTER($hunter) }は相手の{ CHARACTER($character) }に命中します。十字架を使って攻撃しますか？
 phase-round-over = ラウンドが終わりました。
 phase-final-showdown = 最後のラウンドの結果が出ました。
 phase-waiting = 相手を待っています。
@@ -543,7 +544,9 @@ describe-button = テーブルの説明
 hint-plan = 相手には、選んだ対象カードの枚数だけが見え、どのカードかは見えません。
 hint-place-hourglasses = 砂時計を1個置くごとに、キャラクターのイニシアチブが1下がります。
 hint-choose-potion-target = 相手が出していれば、何よりも先に脱落します。
-hint-hunter-choice = 十字架を使わなければ、狩人は攻撃しません。
+hint-hunter-choice-ask = 十字架を使わなければ、狩人は攻撃しません。
+hint-hunter-choice = 攻撃すると、相手の体力が{ $n }減ります。十字架を残せば、4個に近づきます。
+hint-hunter-choice-wins = 攻撃すると、ゲームに勝ちます。十字架を残せば、4個に近づきます。
 hint-next-round = 次のラウンドでは、バッジがもう一方のプレイヤーに移ります。
 
 ## Table description

@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Character, Event, Seat } from '@wwd/engine';
-  import { richMessage, type Localiser } from '@wwd/client-core';
+  import { eventContext, richMessage, type Localiser } from '@wwd/client-core';
   import CharacterCard from '../components/CharacterCard.svelte';
   import Label from '../kit/Label.svelte';
   import RichText from '../kit/RichText.svelte';
@@ -119,7 +119,7 @@
         {#each summary.results as step (step[0]![0])}
           <li>
             {#each step as [seq, event], j (seq)}{j > 0 ? ' ' : ''}<RichText
-                parts={logParts(l, event, seat)}
+                parts={logParts(l, event, seat, eventContext(events, seq))}
               />{/each}
           </li>
         {/each}

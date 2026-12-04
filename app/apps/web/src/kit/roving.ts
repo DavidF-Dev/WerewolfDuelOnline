@@ -3,6 +3,8 @@ export interface RovingOptions {
   items: string;
   /** How many items each row holds; without it, every arrow key moves along one line. */
   columns?: () => number;
+  /** Up and Down go to the item in the row above or below whose centre is nearest across, by layout. */
+  vertical?: 'nearest';
 }
 
 let movingFocus = false;
@@ -20,12 +22,35 @@ export function focusByApp(element: HTMLElement, options?: FocusOptions): void {
 /** Whether the focus now moving was moved by `focusByApp`; true only while its focus events run. */
 export const focusedByApp = (): boolean => movingFocus;
 
-/** How many of `items` sit in the first row as they are laid out, at least one. */
-export function laidOutColumns(items: ArrayLike<Element>): number {
-  const bottom = items[0]?.getBoundingClientRect().bottom ?? 0;
-  let count = 1;
-  while (count < items.length && items[count]!.getBoundingClientRect().top < bottom - 1) count++;
-  return count;
+/** How much nearer across, in pixels, an item must be to win over an earlier one. */
+const TIE = 0.5;
+
+const middle = (box: DOMRect): { x: number; y: number } => ({
+  x: box.left + box.width / 2,
+  y: box.top + box.height / 2,
+});
+
+/**
+ * The index of the item in the row next to `items[at]`, below it when `down` and above it otherwise,
+ * whose centre is nearest across, the earlier on a tie; -1 when there is no such row. Rows are found
+ * by the items' centres, so an item drawn scaled about its centre stays in its row.
+ */
+export function nearestInNextRow(items: ArrayLike<Element>, at: number, down: boolean): number {
+  const from = items[at]!.getBoundingClientRect();
+  const here = middle(from);
+  const centres = Array.from(items, (item) => middle(item.getBoundingClientRect()));
+  const beyond = centres.flatMap((centre, i) =>
+    (down ? centre.y > from.bottom : centre.y < from.top) ? [i] : [],
+  );
+  if (beyond.length === 0) return -1;
+  const closest = (down ? Math.min : Math.max)(...beyond.map((i) => centres[i]!.y));
+  let best = -1;
+  for (const i of beyond) {
+    if (Math.abs(centres[i]!.y - closest) > from.height / 2) continue;
+    const across = Math.abs(centres[i]!.x - here.x);
+    if (best < 0 || across < Math.abs(centres[best]!.x - here.x) - TIE) best = i;
+  }
+  return best;
 }
 
 /**
@@ -60,18 +85,23 @@ export function roving(node: HTMLElement, opts: RovingOptions): () => void {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const items = list();
     const at = items.indexOf(event.target as HTMLElement);
+    if (at < 0) return;
+    const vertical = event.key === 'ArrowDown' || event.key === 'ArrowUp';
     const row = opts.columns?.() ?? 1;
-    const to = {
-      ArrowRight: at + 1,
-      ArrowLeft: at - 1,
-      ArrowDown: at + row,
-      ArrowUp: at - row,
-      Home: 0,
-      End: items.length - 1,
-    }[event.key];
+    const to =
+      vertical && opts.vertical === 'nearest'
+        ? nearestInNextRow(items, at, event.key === 'ArrowDown')
+        : {
+            ArrowRight: at + 1,
+            ArrowLeft: at - 1,
+            ArrowDown: at + row,
+            ArrowUp: at - row,
+            Home: 0,
+            End: items.length - 1,
+          }[event.key];
     const item = to === undefined ? undefined : items[to];
     // A key that leads past the ends keeps its own meaning, such as scrolling.
-    if (at < 0 || item === undefined) return;
+    if (item === undefined) return;
     event.preventDefault();
     item.focus();
   }

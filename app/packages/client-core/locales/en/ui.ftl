@@ -153,7 +153,7 @@ rules-fine-points-potion = The { $potion } can name any character that wasn't de
 rules-fine-points-wolf-king-title = The { CHARACTER($wolfKing) } and { $fangs }
 rules-fine-points-wolf-king = The { CHARACTER($wolfKing) } can target any number of Humans. Every Human after the first costs 1 { $fang }, paid when it acts. If you can't pay for them all, you pay nothing and it doesn't attack. The Fool costs nothing.
 rules-fine-points-hunter-title = The { CHARACTER($hunter) } and its { $cross }
-rules-fine-points-hunter = When the { CHARACTER($hunter) } acts, you choose whether to spend 1 { $cross }. Only if you do does it attack, at up to 2 Werewolves; with no { $cross }, it can't attack. Keeping the { $cross } brings you closer to holding 4.
+rules-fine-points-hunter = When the { CHARACTER($hunter) } acts, you choose whether to spend 1 { $cross }. Only if you do does it attack, at up to 2 Werewolves; with no { $cross }, it can't attack. Keeping the { $cross } brings you closer to holding 4. If none of its targets can hit, the { $cross } is kept for you, without asking.
 rules-fine-points-hand-title = Cards in your hand
 rules-fine-points-hand = A card dealt to you can't be the character your opponent plays, so your plan can't target it, and the game doesn't offer it. The targets you are offered are the characters you weren't dealt, and the Fool. Your opponent's cards are among them, but so is the card set aside, so every target is a guess.
 rules-fine-points-fool-title = The Fool
@@ -466,6 +466,8 @@ phase-plan = Choose a character and its targets, then seal your plan.
 phase-reveal-hourglass = Choose how many Hourglasses to place on your character.
 phase-reveal-potion = Choose a card for the Potion to target.
 phase-hunter-choice = Your Hunter is resolving: choose whether to spend a Cross to attack.
+# `hunter` is always the Hunter; `character` is the opponent's character that the attack would hit.
+phase-hunter-choice-hit = Your { CHARACTER($hunter) } will hit your opponent's { CHARACTER($character) }. Spend a Cross to attack?
 phase-round-over = The round is over.
 phase-final-showdown = The last round's results are in.
 phase-waiting = Waiting for your opponent.
@@ -559,7 +561,10 @@ describe-button = Describe table
 hint-plan = Your opponent sees how many target cards you choose, but not which ones.
 hint-place-hourglasses = Each Hourglass you place lowers your character's initiative by 1.
 hint-choose-potion-target = If your opponent played the card you name, it's eliminated before anything else resolves.
-hint-hunter-choice = Without spending a Cross, your Hunter doesn't attack.
+hint-hunter-choice-ask = Without spending a Cross, your Hunter doesn't attack.
+# `n` is the Health a hit by the Hunter costs.
+hint-hunter-choice = Attacking costs your opponent { $n } Health. Keeping the Cross brings you closer to holding 4.
+hint-hunter-choice-wins = Attacking wins the game. Keeping the Cross brings you closer to holding 4.
 hint-next-round = The Badge passes to the other player for the next round.
 
 ## Table description

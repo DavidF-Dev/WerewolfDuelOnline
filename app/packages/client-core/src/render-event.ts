@@ -1,5 +1,6 @@
 import { eventId } from '@wwd/engine';
 import type { Character, Event, ForfeitReason, Plan, Seat, TargetCard } from '@wwd/engine';
+import type { EventContext } from './auto-answer.js';
 import { characterParts, GrammarError, listForm, type CharacterForm } from './grammar.js';
 import type { MessageArgs, Translator } from './i18n.js';
 import {
@@ -22,6 +23,8 @@ interface Context {
   tr: Translator;
   perspective: Seat | null;
   list: ListParts;
+  /** What the line needs from the events before it. */
+  before: EventContext;
 }
 
 /** A message's arguments, with what each emphasised one names. */
@@ -153,6 +156,16 @@ function forfeit(ctx: Context, r: ForfeitReason): RichPart[] {
     markerArg(ctx, 'cross', 'cross'),
     plainMarkerArg(ctx, 'fangs', 'fang', 'marker-fangs'),
   );
+  const hunter = ctx.before.hunter;
+  // A Cross kept because the Hunter would miss says so; one kept although it would hit does not.
+  if (r === 'declined' && hunter !== undefined && !hunter.wouldHit) {
+    return richMessage(
+      ctx.tr,
+      'forfeit-declined-would-miss',
+      { ...args, count: hunter.targets },
+      kinds,
+    );
+  }
   return richMessage(ctx.tr, `forfeit-${r.replaceAll('_', '-')}`, args, kinds);
 }
 
@@ -337,8 +350,9 @@ export function renderEvent(
   list: ListParts,
   event: Event,
   perspective: Seat | null,
+  before: EventContext = {},
 ): string {
-  const ctx = { tr, perspective, list };
+  const ctx = { tr, perspective, list, before };
   const id = eventId(event.kind);
   return plainText(
     orId(id, () => {
@@ -354,8 +368,9 @@ export function richEvent(
   list: ListParts,
   event: Event,
   perspective: Seat | null,
+  before: EventContext = {},
 ): RichPart[] {
-  const ctx = { tr, perspective, list };
+  const ctx = { tr, perspective, list, before };
   const id = eventId(event.kind);
   return orId(id, () => {
     const { args, kinds } = join(eventMessage(ctx, event), playerWords(ctx));

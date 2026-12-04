@@ -2,9 +2,10 @@ import { expect, type Browser, type BrowserContext, type Page } from '@playwrigh
 import type { Command, Plan, Seat, TargetCard } from '@wwd/engine';
 
 const MAX_ROUNDS = 200;
-// The referee drops messages beyond 30 per rolling 10 s per connection; 26 commands leave room
-// for the greeting, the first ping and one request, such as to pause, resume or rematch.
-const SEND_BUDGET = 26;
+// The referee drops messages beyond 30 per rolling 10 s per connection; 24 commands leave room
+// for the greeting, the first ping, one request (such as to pause, resume or rematch) and the
+// answers a client may send by itself after the last command counted.
+const SEND_BUDGET = 24;
 const BUDGET_WINDOW_MS = 10_000;
 
 /** A small seeded generator for move choices; it does not fix the deal. */
@@ -49,6 +50,8 @@ export interface Snapshot {
   winner: Seat | null;
   /** How many segments the page's game-over replay has; 0 before game over. */
   segments: number;
+  /** This seat's placements of 0 Hourglasses and kept Crosses, which its client may send by itself. */
+  ownZeroOrKeep: number;
 }
 
 export const snapshot = (page: Page): Promise<Snapshot> =>
@@ -85,6 +88,17 @@ export const snapshot = (page: Page): Promise<Snapshot> =>
         s.events.map(([, e]) => e.kind).find((kind) => 'game_over' in kind)?.game_over.winner ??
         null,
       segments: s.replay?.segments.length ?? 0,
+      ownZeroOrKeep: s.events.filter(([, e]) => {
+        const kind = e.kind;
+        if ('hourglasses_placed' in kind) {
+          return kind.hourglasses_placed.seat === s.seat && kind.hourglasses_placed.n === 0;
+        }
+        return (
+          'attack_forfeited' in kind &&
+          kind.attack_forfeited.seat === s.seat &&
+          kind.attack_forfeited.reason === 'declined'
+        );
+      }).length,
     };
   });
 
@@ -339,6 +353,25 @@ export async function playToEnd(table: Table, options: PlayOptions): Promise<num
   // Each page is keyed by what it last acted on, so a stale offer is not acted on twice.
   const acted = new Map<Page, string>();
   const sent = new Map<Page, number[]>();
+  // The commands a page's client sent by itself count against the same budget as those played here.
+  const automatic = new Map<Page, { game: number; played: number; counted: number }>();
+  const countAutomatic = (page: Page, s: Snapshot): void => {
+    const times = sent.get(page) ?? [];
+    sent.set(page, times);
+    let entry = automatic.get(page);
+    // A page first seen mid-game, or a new game, counts only what its client sends from now on.
+    if (entry === undefined || entry.game !== s.game) {
+      entry = { game: s.game, played: 0, counted: s.ownZeroOrKeep };
+      automatic.set(page, entry);
+    }
+    const fresh = s.ownZeroOrKeep - entry.played - entry.counted;
+    for (let i = 0; i < fresh; i++) times.push(Date.now());
+    if (fresh > 0) entry.counted += fresh;
+  };
+  const zeroOrKeep = (cmd: Command): boolean =>
+    typeof cmd === 'object' &&
+    (('place_hourglasses' in cmd && cmd.place_hourglasses.n === 0) ||
+      ('hunter_spend_cross' in cmd && !cmd.hunter_spend_cross.spend));
   const key = (s: Snapshot): string => `${s.lastSeq}|${JSON.stringify(s.legal)}`;
   const pending = (page: Page, s: Snapshot): boolean =>
     s.legal.length > 0 && acted.get(page) !== key(s) && !(options.hold?.(page, s, table) ?? false);
@@ -361,6 +394,7 @@ export async function playToEnd(table: Table, options: PlayOptions): Promise<num
         over += 1;
         continue;
       }
+      countAutomatic(page, s);
       if (!pending(page, s)) continue;
       const cmd = s.legal[Math.floor(options.random() * s.legal.length)]!;
       const times = sent.get(page) ?? [];
@@ -374,6 +408,8 @@ export async function playToEnd(table: Table, options: PlayOptions): Promise<num
       if (options.catchUp === true && cmd === 'next_round') await catchUpShowdown(page);
       await perform(page, cmd);
       times.push(Date.now());
+      const entry = automatic.get(page);
+      if (entry !== undefined && zeroOrKeep(cmd)) entry.played += 1;
       acted.set(page, key(s));
       await answered(page, s);
       steps += 1;

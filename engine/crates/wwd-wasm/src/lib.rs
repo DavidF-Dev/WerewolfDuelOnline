@@ -166,6 +166,15 @@ pub mod api {
         wwd_core::showdown_order(view)
     }
 
+    pub fn attack_would_hit(
+        plans: &[Plan; 2],
+        order: [Seat; 2],
+        seat: Seat,
+        opponent_eliminated: bool,
+    ) -> bool {
+        wwd_core::attack_would_hit(plans, order, seat, opponent_eliminated)
+    }
+
     pub fn replay_timeline(replay: &Replay, viewer: Viewer) -> Result<Vec<TimelineStep>, ApiError> {
         Ok(wwd_core::replay_timeline(replay, viewer)?)
     }
@@ -326,6 +335,24 @@ pub fn ability_summary(character: JsValue) -> Result<JsValue, JsValue> {
 pub fn showdown_order(view: JsValue) -> Result<JsValue, JsValue> {
     let view: View = from_js(view)?;
     to_js(&api::showdown_order(&view))
+}
+
+#[wasm_bindgen(js_name = attackWouldHit)]
+pub fn attack_would_hit(
+    plans: JsValue,
+    order: JsValue,
+    seat: JsValue,
+    opponent_eliminated: bool,
+) -> Result<bool, JsValue> {
+    let plans: [Plan; 2] = from_js(plans)?;
+    let order: [Seat; 2] = from_js(order)?;
+    let seat: Seat = from_js(seat)?;
+    Ok(api::attack_would_hit(
+        &plans,
+        order,
+        seat,
+        opponent_eliminated,
+    ))
 }
 
 #[wasm_bindgen(js_name = replayTimeline)]

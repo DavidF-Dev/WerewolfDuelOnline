@@ -56,7 +56,7 @@
       cleanups.push(() => host.close());
       const [clientEnd, serverEnd] = createInMemoryPair();
       referee.accept(serverEnd);
-      const created = new GameClient({ room });
+      const created = new GameClient({ room, autoAnswer: { hunter: true, hourglasses: true } });
       cleanups.push(
         () => created.dispose(),
         installDevHook(created),

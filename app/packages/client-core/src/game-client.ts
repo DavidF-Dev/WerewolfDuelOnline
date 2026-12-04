@@ -10,6 +10,7 @@ import {
   type ServerMessage,
 } from '@wwd/protocol';
 import type { Transport } from '@wwd/transport';
+import { autoAnswer, type AutoAnswers } from './auto-answer.js';
 import { writable, type Readable } from './store.js';
 
 export type ClientStatus =
@@ -100,6 +101,11 @@ export interface GameClientOptions {
   seat?: Seat;
   /** The clock for `lastPongAt`; defaults to `Date.now`. */
   now?: () => number;
+  /**
+   * The choices this client makes for its seat when there is only one sensible answer; it sends
+   * each once per offer and takes it out of `legal`. None are made when this is left out.
+   */
+  autoAnswer?: AutoAnswers;
 }
 
 /**
@@ -148,6 +154,15 @@ export class GameClient {
   // Set once a lost binding has been answered with a fresh hello, so repeated refusals cannot loop.
   private rehelloed = false;
   private rejoin: RejoinAttempt | null;
+  // The decision last answered automatically, the commands it offered and the transport it went on.
+  private autoAnswered: {
+    decision: string;
+    legal: Command[];
+    refused: boolean;
+    transport: Transport;
+  } | null = null;
+  // Set from sending an automatic answer until the referee replies to it.
+  private autoInFlight = false;
 
   constructor(private readonly opts: GameClientOptions) {
     this.now = opts.now ?? Date.now;
@@ -198,6 +213,8 @@ export class GameClient {
       transport.onClose(() => this.closed(transport)),
     ];
     this.rehelloed = false;
+    // An answer sent on the old transport may have been lost; a decision still open is answered again.
+    this.autoInFlight = false;
     const { status } = this.current;
     this.update({
       status: status === 'game_over' ? status : 'connecting',
@@ -440,9 +457,25 @@ export class GameClient {
         const rejected =
           REJECTING_CODES.has(msg.code) ||
           (PIN_REFUSALS.has(msg.code) && this.current.seatToken === null);
+        // A seat that lost its binding answers again once bound.
+        if (lostBinding) {
+          this.autoAnswered = null;
+          this.autoInFlight = false;
+        }
+        // A refusal of the answer in flight hands the choice back; any other error leaves it be.
+        const answered = this.autoAnswered;
+        const handBack =
+          this.autoInFlight &&
+          answered !== null &&
+          (msg.code.startsWith('error-') || msg.code === 'rate_limited');
+        if (handBack) {
+          answered.refused = true;
+          this.autoInFlight = false;
+        }
         this.update({
           lastError: msg.code,
           errorCount: this.current.errorCount + 1,
+          ...(handBack ? { legal: answered.legal } : {}),
           ...(rejected ? { status: 'rejected' as const, legal: [] } : {}),
           ...(msg.code === 'unknown_seat' ? { seatToken: null } : {}),
         });
@@ -478,13 +511,16 @@ export class GameClient {
     const settled = status === 'game_over' || status === 'rejected';
     const pause = resumed ? { ...this.current.pause, paused: false, resumeReady: [] } : null;
     const paused = (pause ?? this.current.pause).paused;
+    const legal = settled || paused ? [] : msg.legal;
+    this.autoInFlight = false;
+    const answer = this.automatic(msg, legal, events);
     this.update({
       ...(pause === null ? {} : { pause, save: null }),
       events,
       lastSeq: highest === undefined ? 0 : highest + 1,
       view: msg.view,
       // A paused room refuses every command, so it offers none.
-      legal: settled || paused ? [] : msg.legal,
+      legal: answer === null ? legal : [],
       pending: msg.pending,
       status: settled ? status : 'playing',
       // A fresh events message supersedes any earlier problem.
@@ -492,6 +528,35 @@ export class GameClient {
         ? { lastError: 'protocol_violation', errorCount: this.current.errorCount + 1 }
         : { lastError: null }),
     });
+    if (answer?.send === true && this.transport !== undefined) {
+      this.autoInFlight = true;
+      this.transport.send(encode({ type: 'command', cmd: answer.cmd }));
+    }
+  }
+
+  /**
+   * The command this client answers `legal` with for its seat, and whether it is still to be
+   * sent; null when the seat is offered `legal` to choose from. Each decision (a game, round, seat
+   * and kind of choice) is answered once per transport, and never again once the referee has
+   * refused the answer.
+   */
+  private automatic(
+    msg: Extract<ServerMessage, { type: 'events' }>,
+    legal: Command[],
+    events: Array<[number, Event]>,
+  ): { cmd: Command; send: boolean } | null {
+    const answers = this.opts.autoAnswer;
+    const { seat } = this.current;
+    const transport = this.transport;
+    if (answers === undefined || seat === null || transport?.open !== true) return null;
+    const cmd = autoAnswer(legal, events, seat, answers);
+    if (cmd === null || !legal.some((offered) => sameCommand(offered, cmd))) return null;
+    const decision = `${msg.game}|${msg.view.round}|${seat}|${msg.pending.kind}`;
+    const prior = this.autoAnswered?.decision === decision ? this.autoAnswered : null;
+    if (prior?.refused === true) return null;
+    if (prior?.transport === transport) return { cmd, send: false };
+    this.autoAnswered = { decision, legal, refused: false, transport };
+    return { cmd, send: true };
   }
 
   private finish(replay: Replay): void {

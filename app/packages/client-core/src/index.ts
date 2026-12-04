@@ -1,4 +1,13 @@
 export {
+  autoAnswer,
+  eventContext,
+  hunterOutlook,
+  type AutoAnswers,
+  type EventContext,
+  type HunterOutlook,
+  type SequencedEvent,
+} from './auto-answer.js';
+export {
   GameClient,
   sameCommand,
   type ClientStatus,

@@ -38,6 +38,7 @@ pub use replay::{
     RoundBoundary, Segment, SegmentStart, TimelineStep, replay, replay_timeline, verify,
 };
 pub use rng::RngState;
+pub use showdown::attack_would_hit;
 pub use state::*;
 pub use targeting::{
     AbilitySummary, AttackRule, AttackShape, Cost, ability_summary, attack_rule, validate_plan,

@@ -56,7 +56,11 @@
 
   function connect(room: string, seatToken?: string): void {
     disconnect();
-    const created = new GameClient(seatToken === undefined ? { room } : { room, seatToken });
+    const created = new GameClient({
+      room,
+      ...(seatToken === undefined ? {} : { seatToken }),
+      autoAnswer: { hunter: true, hourglasses: true },
+    });
     let stopWatching: (() => void) | undefined;
     // Unsubscribing before disposal keeps a deliberate close from clearing the stored session.
     release = [
